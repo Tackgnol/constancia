@@ -200,6 +200,9 @@ const eventRoutes: FastifyPluginAsync = async (app) => {
       await moderatePayloadText(app.config, request.body);
       const { eventId } = request.params;
       const { name, type, channelId, status, shortCircuit, pipeline } = request.body;
+      // Ownership first: reading or validating a foreign Event would leak that it exists.
+      const campaignAccess = createCampaignAccess(prisma);
+      await campaignAccess.requireResource(request.campaignScope, { kind: 'event', id: eventId });
       // The type's required role needs no blocks, so a type-only change validates an empty pipeline.
       const storedType =
         type === undefined && pipeline !== undefined
@@ -215,8 +218,6 @@ const eventRoutes: FastifyPluginAsync = async (app) => {
               type ?? storedType ?? '',
             );
       if (pipelineError) return sendError(reply, 400, pipelineError);
-      const campaignAccess = createCampaignAccess(prisma);
-      await campaignAccess.requireResource(request.campaignScope, { kind: 'event', id: eventId });
       if (channelId !== undefined) {
         await campaignAccess.requireResource(request.campaignScope, {
           kind: 'channel',

@@ -459,7 +459,7 @@ export const PIPELINE_BLOCK_SPECS = [
     blockType: PIPELINE_BLOCK.TestResolver,
     version: 1,
     label: 'Test resolver',
-    availability: { kind: 'role', role: 'test-resolver' },
+    availability: { kind: 'role', role: PIPELINE_BLOCK.TestResolver },
     // Open on purpose: the campaign's Game System supplies and validates the real shape.
     configSchema: { type: 'object', additionalProperties: true },
     defaultConfig: {},
@@ -469,7 +469,7 @@ export const PIPELINE_BLOCK_SPECS = [
     blockType: PIPELINE_BLOCK.RollModifier,
     version: 1,
     label: 'Roll modifier',
-    availability: { kind: 'role', role: 'roll-modifier' },
+    availability: { kind: 'role', role: PIPELINE_BLOCK.RollModifier },
     // Open on purpose: the campaign's Game System supplies and validates the real shape.
     configSchema: { type: 'object', additionalProperties: true },
     defaultConfig: {},
@@ -479,7 +479,7 @@ export const PIPELINE_BLOCK_SPECS = [
     blockType: PIPELINE_BLOCK.InsightResolver,
     version: 1,
     label: 'Insight resolver',
-    availability: { kind: 'role', role: 'insight-resolver' },
+    availability: { kind: 'role', role: PIPELINE_BLOCK.InsightResolver },
     // Open on purpose: the campaign's Game System supplies and validates the real shape.
     configSchema: { type: 'object', additionalProperties: true },
     defaultConfig: {},

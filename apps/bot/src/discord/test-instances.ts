@@ -28,7 +28,42 @@ const HINT_SUFFIX = 'Consult your character sheet; enter your final result.';
 // showModal must be the first response within Discord's 3-second window; leave headroom.
 const HINT_FETCH_BUDGET_MS = 1500;
 
-const hintCache = new Map<string, string | null>();
+// A hint mirrors a character sheet, so it is cached only long enough to make a reopened modal fast.
+const HINT_CACHE_TTL_MS = 30_000;
+// No hint usually means a sheet that is about to be created; re-ask almost straight away.
+const HINT_CACHE_MISS_TTL_MS = 5_000;
+const HINT_CACHE_MAX_ENTRIES = 500;
+
+interface CachedHint {
+  hint: string | null;
+  expiresAt: number;
+}
+
+const hintCache = new Map<string, CachedHint>();
+
+/** The live cached hint, or undefined when absent or expired. A cached "no hint" reads as null. */
+function readCachedHint(key: string): string | null | undefined {
+  const entry = hintCache.get(key);
+  if (!entry) return undefined;
+  if (entry.expiresAt <= Date.now()) {
+    hintCache.delete(key);
+    return undefined;
+  }
+  return entry.hint;
+}
+
+function writeCachedHint(key: string, hint: string | null): void {
+  // Re-insert so the Map's iteration order stays oldest-first for eviction.
+  hintCache.delete(key);
+  hintCache.set(key, {
+    hint,
+    expiresAt: Date.now() + (hint === null ? HINT_CACHE_MISS_TTL_MS : HINT_CACHE_TTL_MS),
+  });
+  for (const oldest of hintCache.keys()) {
+    if (hintCache.size <= HINT_CACHE_MAX_ENTRIES) break;
+    hintCache.delete(oldest);
+  }
+}
 
 export function decodeTestInstanceId(customId: string, prefix: string): string | null {
   if (!customId.startsWith(prefix)) {
@@ -57,12 +92,13 @@ export async function getHintWithinBudget(
   budgetMs = HINT_FETCH_BUDGET_MS,
 ): Promise<string | null | undefined> {
   const key = `${instanceId}:${discordUserId}`;
-  if (hintCache.has(key)) return hintCache.get(key);
+  const cached = readCachedHint(key);
+  if (cached !== undefined) return cached;
 
   const fetched = botBackend
     .getTestHint(instanceId, discordUserId)
     .then((hint) => {
-      hintCache.set(key, hint);
+      writeCachedHint(key, hint);
       return hint;
     })
     .catch((error: unknown) => {

@@ -1,0 +1,36 @@
+# Build-only overlay for compose.prod.yaml. It exists separately because `docker stack deploy`
+# turns a top-level `secrets:` block into Swarm secrets, which the deploy does not want — so the
+# npm credential stays out of compose.prod.yaml and is layered on only when building:
+#
+#   NPMRC_FILE=/path/to/npmrc \
+#     docker compose -f compose.prod.yaml -f compose.build.yaml build backend frontend bot migrate
+#
+# The file NPMRC_FILE points at needs the GitHub Packages token for @tackgnol/* (see README).
+# It is mounted into the build step alone and never reaches an image layer.
+
+services:
+  migrate:
+    build:
+      secrets:
+        - npmrc
+
+  backend:
+    build:
+      secrets:
+        - npmrc
+
+  bot:
+    build:
+      secrets:
+        - npmrc
+
+  frontend:
+    build:
+      secrets:
+        - npmrc
+
+secrets:
+  npmrc:
+    # Compose does not expand `~`, and silently reading the wrong file would be worse than
+    # failing, so this is required rather than defaulted.
+    file: ${NPMRC_FILE:?set NPMRC_FILE to a file holding your GitHub Packages token}

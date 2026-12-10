@@ -12,8 +12,10 @@ steps:
       # GitHub Packages token for @tackgnol/* (rpg-tools-roller); same secret scvmrack uses.
       NPMRC_CONTENT:
         from_secret: npmrc_content
+      # Keeps the token out of the repo's .npmrc, which the Docker builds COPY in.
+      npm_config_userconfig: /tmp/constancia-npmrc
     commands:
-      - printf '%s\n' "$NPMRC_CONTENT" >> .npmrc
+      - printf '%s\n' "$NPMRC_CONTENT" > /tmp/constancia-npmrc
       - npm ci --no-audit --no-fund
       - npm run lint
       - npm run typecheck
@@ -41,14 +43,15 @@ steps:
       VITE_DISCORD_AUTH_ENABLED: 'false'
       NPMRC_CONTENT:
         from_secret: npmrc_content
+      NPMRC_FILE: /tmp/constancia-npmrc
     commands:
       - |
         set -e
-        printf '%s\n' "$NPMRC_CONTENT" >> .npmrc
+        printf '%s\n' "$NPMRC_CONTENT" > "$NPMRC_FILE"
         cleanup() {
           docker compose -f compose.prod.yaml down --rmi local --volumes --remove-orphans || true
         }
         trap cleanup EXIT
 
         docker compose -f compose.prod.yaml config > /dev/null
-        docker compose -f compose.prod.yaml build backend frontend bot migrate
+        docker compose -f compose.prod.yaml -f compose.build.yaml build backend frontend bot migrate

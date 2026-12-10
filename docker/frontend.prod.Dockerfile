@@ -8,8 +8,9 @@ COPY package.json package-lock.json .npmrc turbo.json tsconfig.base.json orval.c
 COPY apps ./apps
 COPY packages ./packages
 COPY scripts ./scripts
-# CI appends a GitHub Packages token to .npmrc; drop it so it never reaches the runtime image.
-RUN npm ci && rm -f .npmrc
+# The GitHub Packages token for @tackgnol/* is mounted for this step alone, so no image layer
+# holds it. The committed .npmrc carries only the registry mapping.
+RUN --mount=type=secret,id=npmrc,required=true,target=/root/.npmrc npm ci
 
 FROM deps AS build
 RUN npx turbo run build --filter=@constancia/frontend...

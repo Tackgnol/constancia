@@ -164,4 +164,46 @@ describe('modal hint', () => {
 
     expect(await getHintWithinBudget('instance-2', 'player-1', 5)).toBeUndefined();
   });
+
+  it('re-asks the backend once a cached hint has expired, so a sheet edit shows up', async () => {
+    const now = vi.spyOn(Date, 'now').mockReturnValue(0);
+    const getTestHint = vi
+      .spyOn(botBackend, 'getTestHint')
+      .mockResolvedValueOnce('Your pool: **6 dice**.')
+      .mockResolvedValueOnce('Your pool: **8 dice**.');
+
+    expect(await getHintWithinBudget('instance-1', 'player-1')).toBe('Your pool: **6 dice**.');
+    now.mockReturnValue(31_000);
+
+    expect(await getHintWithinBudget('instance-1', 'player-1')).toBe('Your pool: **8 dice**.');
+    expect(getTestHint).toHaveBeenCalledTimes(2);
+  });
+
+  it('re-asks sooner when there was no hint, so a new sheet is picked up', async () => {
+    const now = vi.spyOn(Date, 'now').mockReturnValue(0);
+    const getTestHint = vi
+      .spyOn(botBackend, 'getTestHint')
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce('Your pool: **6 dice**.');
+
+    expect(await getHintWithinBudget('instance-1', 'player-1')).toBeNull();
+    // Still cached a moment later, so a double click does not re-ask.
+    expect(await getHintWithinBudget('instance-1', 'player-1')).toBeNull();
+    expect(getTestHint).toHaveBeenCalledTimes(1);
+
+    now.mockReturnValue(6_000);
+    expect(await getHintWithinBudget('instance-1', 'player-1')).toBe('Your pool: **6 dice**.');
+    expect(getTestHint).toHaveBeenCalledTimes(2);
+  });
+
+  it('bounds the cache so a long-lived bot does not grow without limit', async () => {
+    const getTestHint = vi.spyOn(botBackend, 'getTestHint').mockResolvedValue('hint');
+    for (let index = 0; index < 520; index += 1) {
+      await getHintWithinBudget(`instance-${index}`, 'player-1');
+    }
+    // The earliest entries were evicted, so the oldest key has to be fetched a second time.
+    await getHintWithinBudget('instance-0', 'player-1');
+
+    expect(getTestHint).toHaveBeenCalledTimes(521);
+  });
 });
