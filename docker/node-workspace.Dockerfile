@@ -9,7 +9,7 @@ COPY apps ./apps
 COPY packages ./packages
 
 # The GitHub Packages token for @tackgnol/* is mounted for this step alone, so no image layer
-# holds it. Point NPMRC_FILE at a file holding that token (defaults to your own ~/.npmrc).
+# holds it. Set NPMRC_FILE to your token file; dev Compose defaults to the repo's .npmrc.
 RUN --mount=type=secret,id=npmrc,required=true,target=/root/.npmrc npm ci
 RUN npm --workspace @constancia/api-client run build
 

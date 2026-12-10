@@ -160,7 +160,7 @@ backend URL.
 
 ```bash
 cp env.production.example .env
-export NPMRC_FILE=~/.npmrc   # needs the GitHub Packages token; see Getting started
+export NPMRC_FILE="$HOME/.npmrc"   # needs the GitHub Packages token; see Getting started
 docker compose -f compose.prod.yaml -f compose.build.yaml build backend frontend bot migrate
 docker compose -f compose.prod.yaml up -d postgres
 docker compose -f compose.prod.yaml run --rm migrate
@@ -168,7 +168,7 @@ docker compose -f compose.prod.yaml up -d --wait backend frontend
 docker compose -f compose.prod.yaml up -d bot
 ```
 
-Building the dev images needs the same token: `NPMRC_FILE=~/.npmrc docker
+Building the dev images needs the same token: `NPMRC_FILE="$HOME/.npmrc" docker
 compose build`. The token is mounted into `npm ci` for that step only, so it
 never reaches an image layer.
 

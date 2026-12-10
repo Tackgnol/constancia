@@ -15,12 +15,17 @@ steps:
       # Keeps the token out of the repo's .npmrc, which the Docker builds COPY in.
       npm_config_userconfig: /tmp/constancia-npmrc
     commands:
-      - printf '%s\n' "$NPMRC_CONTENT" > /tmp/constancia-npmrc
-      - npm ci --no-audit --no-fund
-      - npm run lint
-      - npm run typecheck
-      - npm run test
-      - npm run build
+      - |
+        set -e
+        trap 'rm -f /tmp/constancia-npmrc' EXIT
+        umask 077
+        printf '%s\n' "$NPMRC_CONTENT" > /tmp/constancia-npmrc
+        chmod 600 /tmp/constancia-npmrc
+        npm ci --no-audit --no-fund
+        npm run lint
+        npm run typecheck
+        npm run test
+        npm run build
 
   prod-compose-smoke:
     image: docker:27-cli
@@ -47,11 +52,14 @@ steps:
     commands:
       - |
         set -e
-        printf '%s\n' "$NPMRC_CONTENT" > "$NPMRC_FILE"
         cleanup() {
+          rm -f "$NPMRC_FILE"
           docker compose -f compose.prod.yaml down --rmi local --volumes --remove-orphans || true
         }
         trap cleanup EXIT
+        umask 077
+        printf '%s\n' "$NPMRC_CONTENT" > "$NPMRC_FILE"
+        chmod 600 "$NPMRC_FILE"
 
         docker compose -f compose.prod.yaml config > /dev/null
         docker compose -f compose.prod.yaml -f compose.build.yaml build backend frontend bot migrate
