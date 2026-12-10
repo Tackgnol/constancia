@@ -173,7 +173,11 @@ export function formatHeadlineSummary(
   const headlines = listHeadlineSystemBlocks(npc, systemId);
   const shown = headlines.length > 0 ? headlines : npc.systemBlocks.slice(0, 1);
   if (shown.length === 0) return null;
-  return shown.map((block) => `${block.label}: ${formatSystemBlockValue(block.value)}`).join(' · ');
+  const summary = shown.flatMap((block) => {
+    const value = formatSystemBlockValue(block.value).trim();
+    return value ? [`${block.label}: ${value}`] : [];
+  });
+  return summary.length > 0 ? summary.join(' · ') : null;
 }
 
 export function formatSystemBlockValue(value: NpcSystemBlockValue): string {

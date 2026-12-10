@@ -323,6 +323,7 @@ export function CharacterSheetForm({
 
           {SheetRenderer ? (
             <SheetRenderer
+              disabled={!sheet.access.canEdit || isSubmitting}
               stats={watchedStats as Record<string, StatValue>}
               onChange={(key, value) =>
                 setValue(`stats.${key}`, value, { shouldDirty: true, shouldValidate: true })
@@ -425,7 +426,7 @@ export function CharacterSheetForm({
                 ? 'All changes saved'
                 : 'No unsaved changes'}
           </span>
-          <Button type="submit" disabled={isSubmitting || !isDirty}>
+          <Button type="submit" disabled={!sheet.access.canEdit || isSubmitting || !isDirty}>
             {isSubmitting
               ? 'Saving Sheet…'
               : audience === 'player'

@@ -11,6 +11,21 @@ const ctx = (characterData: Record<string, unknown>) => ({
 });
 
 describe('insight-event helpers', () => {
+  it('excludes public and dice blocks from each character outcome', () => {
+    const types = [
+      'message-channel',
+      'display-image',
+      'test-resolver',
+      'roll-modifier',
+      'outcome-map',
+    ];
+    expect(
+      selectPipelinePhase(
+        types.map((blockType) => ({ blockType, config: {} })),
+        'insight-outcome',
+      ).map((block) => block.blockType),
+    ).toEqual(['outcome-map']);
+  });
   it("resolves the score with the campaign system's insight-resolver", async () => {
     await expect(
       resolveInsightScore(

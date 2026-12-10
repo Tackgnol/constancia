@@ -24,15 +24,18 @@ function modePath(basePath: string, path: string): string {
 
 export function buildWarRoomModeTabs(
   basePath: '' | '/demo',
-  options: { includePlayer?: boolean } = {},
+  options: { includePlayer?: boolean; search?: string } = {},
 ): WarRoomModeTab[] {
   const tabs = sharedModeDefinitions.map((definition) => ({
-    to: modePath(basePath, definition.path),
+    to: modePath(basePath, definition.path) + (options.search ?? ''),
     label: definition.label,
     ...('end' in definition ? { end: definition.end } : {}),
   }));
 
   return options.includePlayer
-    ? [...tabs, { to: modePath(basePath, 'player/sheet'), label: 'Player' }]
+    ? [
+        ...tabs,
+        { to: modePath(basePath, 'player/sheet') + (options.search ?? ''), label: 'Player' },
+      ]
     : tabs;
 }

@@ -218,7 +218,6 @@ const SUGGESTED_BLOCK_TYPES_BY_EVENT_TYPE: Record<EventType, readonly BlockType[
     PIPELINE_BLOCK.ConditionalGate,
     PIPELINE_BLOCK.MessagePlayer,
     PIPELINE_BLOCK.RetrieveData,
-    PIPELINE_BLOCK.TestResolver,
   ],
   message: [
     PIPELINE_BLOCK.MessagePlayer,
@@ -250,9 +249,13 @@ export function createPipelineBlock(
   gameSystemId: GameSystemId,
 ): PipelineBlock {
   const spec = getBlockSpecForSystem(blockType, gameSystemId);
+  const comparison = gameSystemRegistry.get(gameSystemId)?.testOutcomeComparison;
   return {
     blockType,
-    config: structuredClone(spec?.defaultConfig ?? {}),
+    config: {
+      ...structuredClone(spec?.defaultConfig ?? {}),
+      ...(blockType === PIPELINE_BLOCK.OutcomeMap && comparison ? { comparison } : {}),
+    },
   };
 }
 
@@ -260,16 +263,9 @@ export function getDefaultPipelineForEventType(
   type: EventType,
   gameSystemId: GameSystemId,
 ): PipelineBlock[] {
-  const comparison =
-    type === 'test' ? gameSystemRegistry.get(gameSystemId)?.testOutcomeComparison : undefined;
   return DEFAULT_PIPELINE_BLOCKS_BY_EVENT_TYPE[type]
     .filter((blockType) => isBlockTypeAvailable(blockType, gameSystemId))
-    .map((blockType) => {
-      const block = createPipelineBlock(blockType, gameSystemId);
-      return blockType === PIPELINE_BLOCK.OutcomeMap && comparison
-        ? { ...block, config: { ...block.config, comparison } }
-        : block;
-    });
+    .map((blockType) => createPipelineBlock(blockType, gameSystemId));
 }
 
 export function getSuggestedBlockTypesForEventType(
@@ -394,9 +390,19 @@ const pipelineBlockConfigNormalizers: Partial<Record<BlockType, PipelineBlockCon
 export function normalizePipelineForSubmission(
   pipeline: PipelineBlock[],
   shortCircuit: boolean,
+  gameSystemId?: GameSystemId,
 ): PipelineBlock[] {
   return pipeline.map((block) => {
-    const normalized = pipelineBlockConfigNormalizers[block.blockType]?.(block) ?? block;
+    const config = { ...block.config };
+    const fields = gameSystemId
+      ? (getBlockSpecForSystem(block.blockType, gameSystemId)?.editor.fields ?? [])
+      : [];
+    for (const field of fields) {
+      if (!isEditorFieldVisible(field, block.config)) delete config[field.path];
+    }
+    const visibleBlock = { ...block, config };
+    const normalized =
+      pipelineBlockConfigNormalizers[block.blockType]?.(visibleBlock) ?? visibleBlock;
     if (normalized.blockType !== PIPELINE_BLOCK.OutcomeMap) {
       return normalized;
     }
@@ -411,9 +417,12 @@ export function normalizePipelineForSubmission(
   });
 }
 
-export function normalizeEventFormValues(values: EventFormValues): EventFormValues {
+export function normalizeEventFormValues(
+  values: EventFormValues,
+  gameSystemId?: GameSystemId,
+): EventFormValues {
   return {
     ...values,
-    pipeline: normalizePipelineForSubmission(values.pipeline, values.shortCircuit),
+    pipeline: normalizePipelineForSubmission(values.pipeline, values.shortCircuit, gameSystemId),
   };
 }

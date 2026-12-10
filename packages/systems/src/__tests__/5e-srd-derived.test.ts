@@ -20,6 +20,14 @@ const rogue = {
 };
 
 describe('5E derived values', () => {
+  it.each([
+    [0, 1, 2],
+    [99, 20, 6],
+  ])('clamps level %i consistently with proficiency', (level, expected, pb) => {
+    const derived = deriveFiveEStats({ core: { level } });
+    expect(derived.level).toBe(expected);
+    expect(derived.proficiencyBonus).toBe(pb);
+  });
   it('computes ability modifiers', () => {
     expect([1, 8, 9, 10, 11, 18, 30].map(abilityModifier)).toEqual([-5, -1, -1, 0, 0, 4, 10]);
   });

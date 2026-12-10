@@ -20,7 +20,7 @@ export function WarRoomModeTabs({ tabs }: { tabs: WarRoomModeTab[] }) {
     <div className="mode-tabs-frame">
       <nav ref={navRef} className="mode-tabs" aria-label="War room modes">
         {tabs.map((tab) => {
-          const tabPathname = normalizePathname(tab.to);
+          const tabPathname = normalizePathname(tab.to.split(/[?#]/)[0]);
           const isActive = tab.end
             ? currentPathname === tabPathname
             : currentPathname === tabPathname || currentPathname.startsWith(`${tabPathname}/`);

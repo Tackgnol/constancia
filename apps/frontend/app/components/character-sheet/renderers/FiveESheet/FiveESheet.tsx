@@ -57,7 +57,7 @@ export function FiveESheet({ stats, onChange, disabled }: SheetRendererProps) {
               label="Current hit points"
               value={hp}
               min={0}
-              max={999}
+              max={Math.max(0, readNumberStat(stats, 'hpMax', 0))}
               disabled={disabled}
               onChange={(value) => onChange('hpCurrent', value)}
             />
@@ -68,7 +68,10 @@ export function FiveESheet({ stats, onChange, disabled }: SheetRendererProps) {
               min={0}
               max={999}
               disabled={disabled}
-              onChange={(value) => onChange('hpMax', value)}
+              onChange={(value) => {
+                onChange('hpMax', value);
+                if (readNumberStat(stats, 'hpCurrent', 0) > value) onChange('hpCurrent', value);
+              }}
             />
           </span>
           <meter

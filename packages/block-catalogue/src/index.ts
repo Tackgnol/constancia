@@ -403,7 +403,8 @@ export const PIPELINE_BLOCK_SPECS = [
         comparison: {
           type: 'string',
           enum: Object.values(OutcomeComparison),
-          description: 'How the score is compared with each threshold; missing means gt.',
+          description:
+            'How the score is compared with each threshold; missing uses the Game System default, or gt.',
         },
       },
       required: ['outcomes'],

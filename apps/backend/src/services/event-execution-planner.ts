@@ -96,15 +96,13 @@ export function createPrismaEventExecutionPlanner(prisma: PrismaClient): EventEx
         const outcomePipeline = selectPipelinePhase(pipeline, 'insight-outcome');
         const messages: BlockMessage[] = [];
         const registry = buildBlockRegistry(gameSystemId);
-        const eventWide = await new PipelineRunner(registry).run(
-          selectPipelinePhase(pipeline, 'event-wide'),
-          {
-            campaignId: event.campaignId,
-            channelId: event.channelId,
-            playerId: 'system',
-            characterData: {},
-          },
-        );
+        const runner = new PipelineRunner(registry);
+        const eventWide = await runner.run(selectPipelinePhase(pipeline, 'event-wide'), {
+          campaignId: event.campaignId,
+          channelId: event.channelId,
+          playerId: 'system',
+          characterData: {},
+        });
 
         // Per-character outcomes carry each player's Lore/NPC fact grants alongside their message.
         const effects: BlockEffect[] = [...eventWide.effects];
@@ -118,7 +116,7 @@ export function createPrismaEventExecutionPlanner(prisma: PrismaClient): EventEx
           const score = await resolveInsightScore(registry, pipeline, playerCtx);
           if (!score) continue;
 
-          const result = await new PipelineRunner(registry).run(outcomePipeline, {
+          const result = await runner.run(outcomePipeline, {
             ...playerCtx,
             playerScore: score.score,
           });

@@ -88,6 +88,10 @@ export enum RollMode {
   Disadvantage = 'disadvantage',
 }
 
+export function isRollMode(value: unknown): value is RollMode {
+  return Object.values(RollMode).some((mode) => mode === value);
+}
+
 /** What earlier roll-modifier blocks hand to the test-resolver through the pipeline context. */
 export interface RollModifiers {
   mode?: RollMode;

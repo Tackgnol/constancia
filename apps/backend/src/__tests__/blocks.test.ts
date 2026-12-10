@@ -83,4 +83,12 @@ describe('per-campaign block registry', () => {
       'This Game System does not support "roll-modifier".',
     );
   });
+
+  it('rejects roll modifiers outside Tests and without a following resolver', () => {
+    const modifier = { blockType: 'roll-modifier', config: { mode: 'advantage' } };
+    for (const type of ['insight', 'narration', 'message']) {
+      expect(findPipelineError('5e-srd', [modifier], type)).toMatch(/only.*test Events/);
+    }
+    expect(findPipelineError('5e-srd', [modifier], 'test')).toMatch(/Add a test resolver/);
+  });
 });

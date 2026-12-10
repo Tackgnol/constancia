@@ -33,6 +33,7 @@ export type {
 
 export {
   RollMode,
+  isRollMode,
   blockMessageSchema,
   sendMessagesPayloadSchema,
   testThresholdSchema,

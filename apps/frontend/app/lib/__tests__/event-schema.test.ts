@@ -24,6 +24,30 @@ import {
 const VTM = 'vtm-v5';
 const MORK_BORG = 'mork-borg';
 
+describe('5E outcome defaults and hidden fields', () => {
+  it('uses meet-or-beat for a manually added outcome and for Test and Insight defaults', () => {
+    expect(createPipelineBlock('outcome-map', '5e-srd').config.comparison).toBe('gte');
+    for (const type of ['test', 'insight'] as const) {
+      expect(
+        getDefaultPipelineForEventType(type, '5e-srd').find(
+          (block) => block.blockType === 'outcome-map',
+        )?.config.comparison,
+      ).toBe('gte');
+    }
+    expect(createPipelineBlock('outcome-map', VTM).config.comparison).toBeUndefined();
+  });
+
+  it('removes a hidden skill on save without changing the editable source', () => {
+    const pipeline: PipelineBlock[] = [
+      { blockType: 'test-resolver', config: { mode: 'save', ability: 'dex', skill: 'stealth' } },
+    ];
+    const [normalized] = normalizePipelineForSubmission(pipeline, true, '5e-srd');
+    expect(normalized.config).toEqual({ mode: 'save', ability: 'dex' });
+    expect(pipeline[0].config.skill).toBe('stealth');
+    expect(getSuggestedBlockTypesForEventType('insight', '5e-srd')).not.toContain('test-resolver');
+  });
+});
+
 /**
  * Every required string field in a per-block config schema is empty in that block's own default
  * config (a fresh block is meant to start blank and be filled in before the event form can be

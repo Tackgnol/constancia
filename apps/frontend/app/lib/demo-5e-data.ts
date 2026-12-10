@@ -3,13 +3,11 @@ import { FIVE_E_STAT_SCHEMA, GREGORIAN_CALENDAR, ProficiencyTier } from '@consta
 import type { CampaignNpc } from '@/components/npcs/block-registry';
 import type { CharacterSheetData } from './character-sheet.js';
 import { demoContext } from './demo-data.js';
-import type { PlayerPresence, WarRoomContext } from './war-room-data.js';
+import type { ChannelEntry, PlayerPresence, WarRoomContext } from './war-room-data.js';
 import { OutcomeComparison, PIPELINE_BLOCK } from '@constancia/block-catalogue';
 import { RollMode, GAME_SYSTEM } from '@constancia/contracts';
 
 export const DEMO_5E_CAMPAIGN_ID = 'demo-ember-vale';
-// shortcut: the 5E demo is picked per request with ?system=5e-srd and links don't carry it; add a
-// demo campaign switcher if the demo needs more than direct links.
 export const DEMO_5E_SYSTEM_QUERY = GAME_SYSTEM.FiveESrd;
 
 /** Whether a demo request asked for the 5E campaign. */
@@ -110,8 +108,16 @@ const rawCharacters: ListCharacters200DataItem[] = party.map((member) => ({
   systemData: { archetypes: { class: member.class, species: member.species }, ...member.stats },
 }));
 
+const demoChannels: ChannelEntry[] = [
+  { id: 'ch-1', discordId: '5e-1', name: 'the-ember-road' },
+  { id: 'ch-2', discordId: '5e-2', name: 'ember-vale' },
+  { id: 'ch-3', discordId: '5e-3', name: 'the-old-watchtower' },
+];
+
 export const demo5eContext: WarRoomContext = {
   ...demoContext,
+  channels: demoChannels,
+  tags: demoChannels.map((channel) => ({ id: channel.id, label: `# ${channel.name}` })),
   rawCharacters,
   players,
   campaign: {

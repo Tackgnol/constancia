@@ -7,7 +7,7 @@ import {
 import { rollDice } from '../dice.js';
 import { FIVE_E_ABILITIES, FIVE_E_SKILLS, type FiveEAbility, type FiveESkill } from './data.js';
 import { deriveFiveEStats, readProficiencyTier } from './derived.js';
-import { RollMode } from '@constancia/contracts';
+import { RollMode, isRollMode } from '@constancia/contracts';
 
 export interface FiveETestConfig {
   mode: 'check' | 'save';
@@ -232,10 +232,6 @@ export const fiveERollModifierBlock: BlockDefinition<FiveERollModifierConfig> = 
 
 export function fiveERollModifierCardLine(config: Record<string, unknown>): string | null {
   return isRollMode(config.mode) ? `🎲 Roll with ${config.mode}` : null;
-}
-
-function isRollMode(value: unknown): value is RollMode {
-  return Object.values(RollMode).some((mode) => mode === value);
 }
 
 function isAbility(value: unknown): value is FiveEAbility {
