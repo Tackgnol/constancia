@@ -4066,7 +4066,7 @@
                                         "comparison": {
                                           "type": "string",
                                           "enum": ["gt", "gte"],
-                                          "description": "How the score is compared with each threshold; missing means gt."
+                                          "description": "How the score is compared with each threshold; missing uses the Game System default, or gt."
                                         }
                                       },
                                       "required": ["outcomes"]
@@ -4432,7 +4432,7 @@
                                 "comparison": {
                                   "type": "string",
                                   "enum": ["gt", "gte"],
-                                  "description": "How the score is compared with each threshold; missing means gt."
+                                  "description": "How the score is compared with each threshold; missing uses the Game System default, or gt."
                                 }
                               },
                               "required": ["outcomes"]
@@ -4806,7 +4806,7 @@
                                       "comparison": {
                                         "type": "string",
                                         "enum": ["gt", "gte"],
-                                        "description": "How the score is compared with each threshold; missing means gt."
+                                        "description": "How the score is compared with each threshold; missing uses the Game System default, or gt."
                                       }
                                     },
                                     "required": ["outcomes"]
@@ -5208,7 +5208,7 @@
                                       "comparison": {
                                         "type": "string",
                                         "enum": ["gt", "gte"],
-                                        "description": "How the score is compared with each threshold; missing means gt."
+                                        "description": "How the score is compared with each threshold; missing uses the Game System default, or gt."
                                       }
                                     },
                                     "required": ["outcomes"]
@@ -5577,7 +5577,7 @@
                                 "comparison": {
                                   "type": "string",
                                   "enum": ["gt", "gte"],
-                                  "description": "How the score is compared with each threshold; missing means gt."
+                                  "description": "How the score is compared with each threshold; missing uses the Game System default, or gt."
                                 }
                               },
                               "required": ["outcomes"]
@@ -5958,7 +5958,7 @@
                                       "comparison": {
                                         "type": "string",
                                         "enum": ["gt", "gte"],
-                                        "description": "How the score is compared with each threshold; missing means gt."
+                                        "description": "How the score is compared with each threshold; missing uses the Game System default, or gt."
                                       }
                                     },
                                     "required": ["outcomes"]
@@ -12347,7 +12347,7 @@
                                         "comparison": {
                                           "type": "string",
                                           "enum": ["gt", "gte"],
-                                          "description": "How the score is compared with each threshold; missing means gt."
+                                          "description": "How the score is compared with each threshold; missing uses the Game System default, or gt."
                                         }
                                       },
                                       "required": ["outcomes"]
