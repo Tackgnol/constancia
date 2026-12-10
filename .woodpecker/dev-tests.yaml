@@ -11,8 +11,15 @@ steps:
       # GitHub Packages token for @tackgnol/* (rpg-tools-roller); same secret scvmrack uses.
       NPMRC_CONTENT:
         from_secret: npmrc_content
+      # Keeps the token out of the repo's .npmrc, which the Docker builds COPY in.
+      npm_config_userconfig: /tmp/constancia-npmrc
     commands:
-      - printf '%s\n' "$NPMRC_CONTENT" >> .npmrc
-      - npm ci --no-audit --no-fund
-      - npm run typecheck
-      - npm run test
+      - |
+        set -e
+        trap 'rm -f /tmp/constancia-npmrc' EXIT
+        umask 077
+        printf '%s\n' "$NPMRC_CONTENT" > /tmp/constancia-npmrc
+        chmod 600 /tmp/constancia-npmrc
+        npm ci --no-audit --no-fund
+        npm run typecheck
+        npm run test

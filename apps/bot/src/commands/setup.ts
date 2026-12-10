@@ -94,7 +94,8 @@ export async function handleSetup(
         '\n\nSince this is a new campaign, you might want to visit the dashboard to configure it.';
     }
 
-    const attribution = await findSystemAttribution(backend, gameSystemId);
+    // An existing campaign keeps its own system, so credit what the backend returned, not the pick.
+    const attribution = await findSystemAttribution(backend, campaign.gameSystemId);
     if (attribution) {
       message += `\n\n-# ${attribution}`;
     }

@@ -57,6 +57,14 @@ logic**. Bot is presentation; the backend decides outcomes.
 
 Prerequisites: Node 22+, npm 11+, Docker (for Postgres).
 
+`@constancia/systems` depends on `@tackgnol/rpg-tools-roller`, published to
+GitHub Packages, so `npm ci` needs a token with `read:packages` in your own
+`~/.npmrc` (never in the repo's `.npmrc`, which the Docker builds copy in):
+
+```
+//npm.pkg.github.com/:_authToken=ghp_your_token
+```
+
 ```bash
 git clone <this-repo>
 cd constancia
@@ -97,6 +105,9 @@ terminates TLS and reverse-proxies to Swarm-published ports. CI is Woodpecker.
 Files involved:
 
 - `compose.prod.yaml` — services, networks, volumes
+- `compose.build.yaml` — build-only overlay passing the GitHub Packages token
+  as a BuildKit secret; kept out of `compose.prod.yaml` because `docker stack
+deploy` would turn a top-level `secrets:` block into Swarm secrets
 - `docker/{backend,bot,frontend}.prod.Dockerfile` — multi-stage builds, run as
   the unprivileged `node` user
 - `.woodpecker/dev-tests.yaml` — typecheck + test on the `dev` branch
@@ -149,11 +160,17 @@ backend URL.
 
 ```bash
 cp env.production.example .env
-docker compose -f compose.prod.yaml up -d --build postgres
+export NPMRC_FILE="$HOME/.npmrc"   # needs the GitHub Packages token; see Getting started
+docker compose -f compose.prod.yaml -f compose.build.yaml build backend frontend bot migrate
+docker compose -f compose.prod.yaml up -d postgres
 docker compose -f compose.prod.yaml run --rm migrate
 docker compose -f compose.prod.yaml up -d --wait backend frontend
 docker compose -f compose.prod.yaml up -d bot
 ```
+
+Building the dev images needs the same token: `NPMRC_FILE="$HOME/.npmrc" docker
+compose build`. The token is mounted into `npm ci` for that step only, so it
+never reaches an image layer.
 
 ---
 

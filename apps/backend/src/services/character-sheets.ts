@@ -74,7 +74,7 @@ export interface CharacterSheetPayload {
     id: string;
     name: string;
     discordGuildId: string;
-    gameSystemId: string;
+    gameSystemId: GameSystemId;
   };
   system: {
     id: GameSystemId;
@@ -122,7 +122,8 @@ function toCharacterSheetPayload(
       notes: record.notes,
       systemData,
     },
-    campaign: record.campaign,
+    // The stored id may be an alias; the frontend only accepts a canonical GameSystemId.
+    campaign: { ...record.campaign, gameSystemId: systemId },
     system: {
       id: summary.id,
       name: summary.name,

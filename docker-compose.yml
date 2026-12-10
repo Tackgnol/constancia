@@ -25,6 +25,8 @@ services:
       dockerfile: docker/node-workspace.Dockerfile
       args:
         WORKSPACE: apps/backend
+      secrets:
+        - npmrc
     container_name: constancia-backend
     restart: unless-stopped
     depends_on:
@@ -97,6 +99,8 @@ services:
       dockerfile: docker/node-workspace.Dockerfile
       args:
         WORKSPACE: apps/bot
+      secrets:
+        - npmrc
     container_name: constancia-bot
     restart: unless-stopped
     depends_on:
@@ -151,6 +155,8 @@ services:
       dockerfile: docker/node-workspace.Dockerfile
       args:
         WORKSPACE: apps/frontend
+      secrets:
+        - npmrc
     container_name: constancia-frontend
     restart: unless-stopped
     depends_on:
@@ -207,6 +213,14 @@ services:
           path: ./package.json
         - action: rebuild
           path: ./package-lock.json
+
+secrets:
+  npmrc:
+    # Mounted into `npm ci` during the build only, so no image layer holds the token.
+    # Set NPMRC_FILE to a file holding your GitHub Packages token (see README); it is defaulted
+    # rather than required because Compose interpolates this for every command on this file,
+    # including `docker compose up -d postgres`. Without a token `npm ci` fails on @tackgnol/*.
+    file: ${NPMRC_FILE:-./.npmrc}
 
 volumes:
   postgres_data:
