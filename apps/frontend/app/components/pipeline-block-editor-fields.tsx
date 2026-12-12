@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
+import { useState, type ComponentType, type ReactNode } from 'react';
 import { Controller, useFormContext, useWatch, type FieldPath } from 'react-hook-form';
 import { useLocation, useOutletContext } from 'react-router';
 import type { PipelineEditorField } from '@constancia/block-catalogue';
@@ -473,26 +473,46 @@ const spanClasses = {
   3: 'md:col-span-3',
 } as const;
 
+function BlockConfigFieldCell({
+  field,
+  index,
+  error,
+  warRoom,
+}: {
+  field: PipelineEditorField;
+  index: number;
+  error?: string;
+  warRoom: WarRoomContext;
+}) {
+  const controllingPath = field.visibleWhen?.path;
+  const controllingValue = useWatch<EventFormValues>({
+    name: configPath(index, controllingPath ?? field.path),
+    disabled: controllingPath === undefined,
+  });
+  if (controllingPath && !isEditorFieldVisible(field, { [controllingPath]: controllingValue })) {
+    return null;
+  }
+  const Adapter = pipelineEditorFieldAdapters[field.kind];
+  return (
+    <div className={spanClasses[field.columnSpan ?? 1]}>
+      <ConfigField field={field} error={error}>
+        <Adapter
+          field={field}
+          index={index}
+          name={configPath(index, field.path)}
+          warRoom={warRoom}
+        />
+      </ConfigField>
+    </div>
+  );
+}
+
 export function BlockConfigFields({ index, blockType }: Props) {
   const warRoom = useOutletContext<WarRoomContext>();
   const {
-    setValue,
     formState: { errors },
   } = useFormContext<EventFormValues>();
-  const config = useWatch<EventFormValues>({ name: `pipeline.${index}.config` }) as
-    | Record<string, unknown>
-    | undefined;
   const spec = getBlockSpecForSystem(blockType, warRoom.campaign.gameSystemId);
-  const hiddenPaths = (spec?.editor.fields ?? [])
-    .filter((field) => !isEditorFieldVisible(field, config) && config?.[field.path] !== undefined)
-    .map((field) => field.path)
-    .join('|');
-
-  useEffect(() => {
-    for (const path of hiddenPaths ? hiddenPaths.split('|') : []) {
-      setValue(configPath(index, path), undefined);
-    }
-  }, [hiddenPaths, index, setValue]);
 
   if (!spec) {
     return <p className="form-error">This Game System does not support this block.</p>;
@@ -504,19 +524,15 @@ export function BlockConfigFields({ index, blockType }: Props) {
   const columns = spec.editor.columns ?? 1;
   return (
     <div className={gridClasses[columns]}>
-      {spec.editor.fields
-        .filter((field) => isEditorFieldVisible(field, config))
-        .map((field) => {
-          const Adapter = pipelineEditorFieldAdapters[field.kind];
-          const name = configPath(index, field.path);
-          return (
-            <div key={field.path} className={spanClasses[field.columnSpan ?? 1]}>
-              <ConfigField field={field} error={blockErrors[field.path]?.message}>
-                <Adapter field={field} index={index} name={name} warRoom={warRoom} />
-              </ConfigField>
-            </div>
-          );
-        })}
+      {spec.editor.fields.map((field) => (
+        <BlockConfigFieldCell
+          key={field.path}
+          field={field}
+          index={index}
+          error={blockErrors[field.path]?.message}
+          warRoom={warRoom}
+        />
+      ))}
     </div>
   );
 }

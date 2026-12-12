@@ -4,6 +4,7 @@ import { MB_CLASSES, MB_NPC_BLOCKS, MB_STAT_SCHEMA } from './mork-borg/data.js';
 import { VTM_CLANS, VTM_NPC_BLOCKS, VTM_STAT_SCHEMA } from './vtm-v5/data.js';
 import { vtmInsightResolverBlock, vtmInsightResolverSpec } from './vtm-v5/insight-resolver.js';
 import { vtmPoolHint, vtmPoolResolverBlock, vtmPoolResolverSpec } from './vtm-v5/pool-resolver.js';
+import type { PipelineBlockType } from '@constancia/block-catalogue';
 import type { RoleBlockImplementations } from './role-blocks.js';
 import { GREGORIAN_CALENDAR } from './calendar.js';
 import {
@@ -31,8 +32,7 @@ export interface GameSystemAdapter extends Omit<GameSystem, 'blocks' | 'importer
   /** Blocks only this system has that fill no role; their block types carry a `<systemId>-` prefix. */
   blocks: readonly BlockDefinition<never>[];
   roleBlocks: RoleBlockImplementations;
-  /** How new test Events compare scores in outcome-map; 5E's "meet the DC" is gte. */
-  testOutcomeComparison?: 'gt' | 'gte';
+  blockDefaults?: Readonly<Partial<Record<PipelineBlockType, Record<string, unknown>>>>;
 }
 
 export class DuplicateGameSystemKeyError extends Error {
@@ -193,7 +193,7 @@ export const fiveESrdGameSystem: GameSystemAdapter = {
     },
     'insight-resolver': { spec: fiveEInsightResolverSpec, block: fiveEInsightResolverBlock },
   },
-  testOutcomeComparison: 'gte',
+  blockDefaults: { 'outcome-map': { comparison: 'gte' } },
 };
 
 export const GAME_SYSTEM_ADAPTERS = [
