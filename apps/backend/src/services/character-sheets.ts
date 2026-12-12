@@ -5,10 +5,10 @@ import {
   getGameSystemSummary,
   getStatSchemaForSystem,
   mergeSystemStats,
-  PROGENY_IMPORTER_ID,
   findImporter,
   gameSystemRegistry,
   type JsonObject,
+  PROGENY_IMPORTER_ID,
 } from '@constancia/systems';
 
 const characterSheetSelect = {

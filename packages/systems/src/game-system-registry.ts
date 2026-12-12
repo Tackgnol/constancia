@@ -1,5 +1,5 @@
 import type { BlockDefinition, CharacterImporter, GameSystem } from '@constancia/contracts';
-import { parseProgenyVtmCharacter, type ProgenyVtmSheetImport } from './vtm-v5/progeny.js';
+import { parseProgenyVtmCharacter, type JsonObject } from './vtm-v5/progeny.js';
 import { MB_CLASSES, MB_NPC_BLOCKS, MB_STAT_SCHEMA } from './mork-borg/data.js';
 import { VTM_CLANS, VTM_NPC_BLOCKS, VTM_STAT_SCHEMA } from './vtm-v5/data.js';
 import { vtmInsightResolverBlock, vtmInsightResolverSpec } from './vtm-v5/insight-resolver.js';
@@ -7,9 +7,16 @@ import { vtmPoolHint, vtmPoolResolverBlock, vtmPoolResolverSpec } from './vtm-v5
 import type { RoleBlockImplementations } from './role-blocks.js';
 import { GREGORIAN_CALENDAR } from './calendar.js';
 
+export interface ImportedCharacter {
+  gameName: string;
+  backstory: string;
+  notes: string;
+  systemData: JsonObject;
+}
+
 /** A character importer with its parser; the frontend keys its import form by `id`. */
 export interface CharacterImporterAdapter extends CharacterImporter {
-  parse: (source: unknown) => ProgenyVtmSheetImport;
+  parse: (source: unknown) => ImportedCharacter;
 }
 
 export interface GameSystemAdapter extends Omit<GameSystem, 'blocks' | 'importers'> {

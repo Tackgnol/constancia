@@ -20,7 +20,11 @@ export {
   normalizeGameSystemLookupKey,
   vtmV5GameSystem,
 } from './game-system-registry.js';
-export type { CharacterImporterAdapter, GameSystemAdapter } from './game-system-registry.js';
+export type {
+  CharacterImporterAdapter,
+  GameSystemAdapter,
+  ImportedCharacter,
+} from './game-system-registry.js';
 
 import type { NpcSystemBlockDefinition } from '@constancia/contracts';
 import { gameSystemRegistry as registeredGameSystems } from './game-system-registry.js';
