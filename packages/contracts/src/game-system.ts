@@ -32,6 +32,12 @@ export interface NpcSystemBlockDefinition {
   options?: NpcSystemBlockOption[];
   defaultValue?: NpcSystemBlockValue;
   renderVariant?: 'chip' | 'panel' | 'stats';
+  display: 'headline' | 'detail';
+}
+
+export interface CharacterImporter {
+  id: string;
+  label: string;
 }
 
 export interface ArchetypeOption {
@@ -57,5 +63,6 @@ export interface GameSystem {
   archetypes: ArchetypeDefinition[];
   testConfig: TestConfig;
   npcBlocks?: NpcSystemBlockDefinition[];
+  importers: CharacterImporter[];
   blocks: BlockDefinition[];
 }
