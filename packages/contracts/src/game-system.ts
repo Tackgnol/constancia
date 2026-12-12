@@ -64,5 +64,6 @@ export interface GameSystem {
   testConfig: TestConfig;
   npcBlocks?: NpcSystemBlockDefinition[];
   importers: CharacterImporter[];
+  attribution?: string;
   blocks: BlockDefinition[];
 }
