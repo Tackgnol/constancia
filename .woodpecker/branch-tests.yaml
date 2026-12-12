@@ -13,7 +13,7 @@ steps:
       NPMRC_CONTENT:
         from_secret: npmrc_content
     commands:
-      - printf '%s\n' "$NPMRC_CONTENT" >> .npmrc
+      - printf '%s\n' "$NPMRC_CONTENT" > "$HOME/.npmrc"
       - npm ci --no-audit --no-fund
       - npm run lint
       - npm run typecheck
@@ -39,16 +39,16 @@ steps:
       DISCORD_TOKEN: ci-discord-token
       DISCORD_CLIENT_ID: ci-discord-client-id
       VITE_DISCORD_AUTH_ENABLED: 'false'
+      # Build secret for compose.build.yaml; the checkout's .npmrc never holds the token.
       NPMRC_CONTENT:
         from_secret: npmrc_content
     commands:
       - |
         set -e
-        printf '%s\n' "$NPMRC_CONTENT" >> .npmrc
         cleanup() {
           docker compose -f compose.prod.yaml down --rmi local --volumes --remove-orphans || true
         }
         trap cleanup EXIT
 
         docker compose -f compose.prod.yaml config > /dev/null
-        docker compose -f compose.prod.yaml build backend frontend bot migrate
+        docker compose -f compose.prod.yaml -f compose.build.yaml build backend frontend bot migrate

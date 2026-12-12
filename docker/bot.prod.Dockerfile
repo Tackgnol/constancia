@@ -8,8 +8,8 @@ COPY package.json package-lock.json .npmrc turbo.json tsconfig.base.json orval.c
 COPY apps ./apps
 COPY packages ./packages
 COPY scripts ./scripts
-# CI appends a GitHub Packages token to .npmrc; drop it so it never reaches the runtime image.
-RUN npm ci && rm -f .npmrc
+# GitHub Packages auth comes in as a build secret so the token never lands in a layer.
+RUN --mount=type=secret,id=npmrc,target=/root/.npmrc,required=true npm ci
 
 FROM deps AS build
 RUN npx turbo run build --filter=@constancia/bot...
