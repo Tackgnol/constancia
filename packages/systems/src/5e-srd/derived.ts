@@ -43,11 +43,14 @@ export function readProficiencyTier(
   skill: FiveESkill,
 ): ProficiencyTier {
   const raw = readNumber(readGroup(characterData, 'skills'), skill, ProficiencyTier.Untrained);
-  return raw === ProficiencyTier.Expertise
-    ? ProficiencyTier.Expertise
-    : raw === ProficiencyTier.Proficient
-      ? ProficiencyTier.Proficient
-      : ProficiencyTier.Untrained;
+  switch (raw) {
+    case ProficiencyTier.Expertise:
+      return ProficiencyTier.Expertise;
+    case ProficiencyTier.Proficient:
+      return ProficiencyTier.Proficient;
+    default:
+      return ProficiencyTier.Untrained;
+  }
 }
 
 /** A skill check total with any ability: ability modifier plus proficiency bonus times the training tier. */
