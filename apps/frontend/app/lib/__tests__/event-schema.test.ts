@@ -8,6 +8,7 @@ import {
   getBlockSpecForSystem,
   getDefaultPipelineForEventType,
   getEventTypesForSystem,
+  isEditorFieldVisible,
   getSuggestedBlockTypesForEventType,
   isPipelineEqualToEventDefault,
   normalizeEventFormValues,
@@ -219,7 +220,7 @@ describe('normalizeEventFormValues', () => {
       pipeline: [{ blockType: 'message-player', config: { content: 'Hi', playerIds: ['  '] } }],
     };
 
-    const normalized = normalizeEventFormValues(values);
+    const normalized = normalizeEventFormValues(values, VTM);
     expect(normalized.pipeline[0]?.config.playerIds).toBeUndefined();
   });
 });
@@ -331,5 +332,49 @@ describe('role blocks follow the campaign Game System', () => {
     });
 
     expect(result.success).toBe(false);
+  });
+});
+
+describe('5E Event Setup defaults', () => {
+  it('defaults a new 5E test Event to meet-the-DC comparison', () => {
+    const outcomeMap = getDefaultPipelineForEventType('test', '5e-srd').find(
+      (block) => block.blockType === 'outcome-map',
+    );
+    expect(outcomeMap?.config.comparison).toBe('gte');
+    expect(
+      getDefaultPipelineForEventType('test', VTM).find((block) => block.blockType === 'outcome-map')
+        ?.config.comparison,
+    ).toBeUndefined();
+  });
+
+  it('hides the skill field in save mode', () => {
+    const skill = getBlockSpecForSystem('test-resolver', '5e-srd')?.editor.fields.find(
+      (field) => field.path === 'skill',
+    );
+    expect(skill && isEditorFieldVisible(skill, { mode: 'check' })).toBe(true);
+    expect(skill && isEditorFieldVisible(skill, { mode: 'save' })).toBe(false);
+  });
+
+  it('gives a manually added 5E outcome-map the system comparison', () => {
+    expect(createPipelineBlock('outcome-map', '5e-srd').config.comparison).toBe('gte');
+  });
+
+  it('drops a hidden skill when a save-mode Event is submitted', () => {
+    const normalized = normalizeEventFormValues(
+      {
+        name: 'Dodge',
+        type: 'test',
+        channelId: 'channel-1',
+        shortCircuit: false,
+        pipeline: [
+          {
+            blockType: 'test-resolver',
+            config: { mode: 'save', skill: 'athletics', ability: 'dex' },
+          },
+        ],
+      },
+      '5e-srd',
+    );
+    expect(normalized.pipeline[0]?.config).toEqual({ mode: 'save', ability: 'dex' });
   });
 });

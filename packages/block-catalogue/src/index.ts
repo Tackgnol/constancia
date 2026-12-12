@@ -17,6 +17,7 @@ export interface PipelineEditorFieldPresentation {
   hint?: string;
   rows?: number;
   columnSpan?: 1 | 2 | 3;
+  visibleWhen?: { path: string; equals: readonly string[] };
 }
 
 export type PipelineEditorField = PipelineEditorFieldPresentation &

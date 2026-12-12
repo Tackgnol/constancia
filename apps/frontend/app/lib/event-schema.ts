@@ -135,6 +135,16 @@ export function getBlockSpecForSystem(
   return spec?.availability.kind === 'common' ? spec : undefined;
 }
 
+/** Whether an editor field shows for this config, following its `visibleWhen` rule. */
+export function isEditorFieldVisible(
+  field: PipelineBlockSpec['editor']['fields'][number],
+  config: Record<string, unknown> | undefined,
+): boolean {
+  if (!field.visibleWhen) return true;
+  const value = config?.[field.visibleWhen.path];
+  return typeof value === 'string' && field.visibleWhen.equals.includes(value);
+}
+
 export function isBlockTypeAvailable(blockType: BlockType, gameSystemId: string): boolean {
   return getBlockSpecForSystem(blockType, gameSystemId) !== undefined;
 }
@@ -206,8 +216,26 @@ export function createPipelineBlock(blockType: BlockType, gameSystemId: string):
   const spec = getBlockSpecForSystem(blockType, gameSystemId);
   return {
     blockType,
-    config: structuredClone(spec?.defaultConfig ?? {}),
+    config: structuredClone({
+      ...spec?.defaultConfig,
+      ...gameSystemRegistry.get(gameSystemId)?.blockDefaults?.[blockType],
+    }),
   };
+}
+
+/** Drops config values of editor fields whose `visibleWhen` rule hides them. */
+export function stripHiddenConfigFields(
+  pipeline: PipelineBlock[],
+  gameSystemId: string,
+): PipelineBlock[] {
+  return pipeline.map((block) => {
+    const fields = getBlockSpecForSystem(block.blockType, gameSystemId)?.editor.fields ?? [];
+    const hidden = fields.filter((field) => !isEditorFieldVisible(field, block.config));
+    if (hidden.length === 0) return block;
+    const config = { ...block.config };
+    for (const field of hidden) delete config[field.path];
+    return { ...block, config };
+  });
 }
 
 export function getDefaultPipelineForEventType(
@@ -358,9 +386,15 @@ export function normalizePipelineForSubmission(
   });
 }
 
-export function normalizeEventFormValues(values: EventFormValues): EventFormValues {
+export function normalizeEventFormValues(
+  values: EventFormValues,
+  gameSystemId: string,
+): EventFormValues {
   return {
     ...values,
-    pipeline: normalizePipelineForSubmission(values.pipeline, values.shortCircuit),
+    pipeline: normalizePipelineForSubmission(
+      stripHiddenConfigFields(values.pipeline, gameSystemId),
+      values.shortCircuit,
+    ),
   };
 }
