@@ -18,7 +18,7 @@ export interface FiveENumberInputProps {
   onChange: (value: number) => void;
 }
 
-export interface FiveEAbilityBlockProps {
+export interface DnDAbilityBlockProps {
   ability: { value: string; label: string };
   stats: Record<string, StatValue>;
   derived: FiveEDerivedStats;

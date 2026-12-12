@@ -1,17 +1,17 @@
 import { FIVE_E_SKILLS, saveKey, ProficiencyTier, type FiveEAbility } from '@constancia/systems';
 import { FiveENumberInput } from './FiveENumberInput';
-import type { FiveEAbilityBlockProps } from './FiveESheet.models';
+import type { DnDAbilityBlockProps } from './FiveESheet.models';
 import { nextTier, readNumberStat, signed, toTier } from './FiveESheet.utils';
 import { TierPip } from './TierPip';
 
 /** One ability: its modifier and score, then its saving throw, then the skills that use it. */
-export function FiveEAbilityBlock({
+export function DnDAbilityBlock({
   ability,
   stats,
   derived,
   disabled,
   onChange,
-}: FiveEAbilityBlockProps) {
+}: DnDAbilityBlockProps) {
   const key = ability.value as FiveEAbility;
   const saveStatKey = saveKey(key);
   const saveProficient = stats[saveStatKey] === true;

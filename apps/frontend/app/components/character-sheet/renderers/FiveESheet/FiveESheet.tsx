@@ -1,6 +1,6 @@
 import { FIVE_E_ABILITIES, ProficiencyTier, deriveFiveEStats } from '@constancia/systems';
 import type { SheetRendererProps } from '../types';
-import { FiveEAbilityBlock } from './FiveEAbilityBlock';
+import { DnDAbilityBlock } from './DnDAbilityBlock';
 import { FiveENumberInput } from './FiveENumberInput';
 import { TIER_NAMES, readNumberStat, signed, toFiveECharacterData } from './FiveESheet.utils';
 import './FiveESheet.styles.css';
@@ -94,7 +94,7 @@ export function FiveESheet({ stats, onChange, disabled }: SheetRendererProps) {
 
       <div className="five-e-c-grid">
         {FIVE_E_ABILITIES.map((ability) => (
-          <FiveEAbilityBlock
+          <DnDAbilityBlock
             key={ability.value}
             ability={ability}
             stats={stats}
