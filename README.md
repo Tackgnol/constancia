@@ -57,6 +57,16 @@ logic**. Bot is presentation; the backend decides outcomes.
 
 Prerequisites: Node 22+, npm 11+, Docker (for Postgres).
 
+`@tackgnol/rpg-tools-roller` comes from GitHub Packages, so `npm ci` needs a
+token with `read:packages` in your user `~/.npmrc`:
+
+```
+//npm.pkg.github.com/:_authToken=<token>
+```
+
+The Docker Compose app images read the same file as a build secret (set
+`NPMRC_PATH` if yours lives elsewhere); the token never ends up in an image.
+
 ```bash
 git clone <this-repo>
 cd constancia

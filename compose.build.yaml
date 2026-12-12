@@ -1,0 +1,19 @@
+# Build-only overlay for compose.prod.yaml: `docker compose -f compose.prod.yaml -f compose.build.yaml build`.
+# Kept out of compose.prod.yaml because `docker stack deploy` rejects environment-sourced secrets.
+services:
+  migrate:
+    build:
+      secrets: [npmrc]
+  backend:
+    build:
+      secrets: [npmrc]
+  bot:
+    build:
+      secrets: [npmrc]
+  frontend:
+    build:
+      secrets: [npmrc]
+
+secrets:
+  npmrc:
+    environment: NPMRC_CONTENT

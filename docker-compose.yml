@@ -25,6 +25,7 @@ services:
       dockerfile: docker/node-workspace.Dockerfile
       args:
         WORKSPACE: apps/backend
+      secrets: [npmrc]
     container_name: constancia-backend
     restart: unless-stopped
     depends_on:
@@ -97,6 +98,7 @@ services:
       dockerfile: docker/node-workspace.Dockerfile
       args:
         WORKSPACE: apps/bot
+      secrets: [npmrc]
     container_name: constancia-bot
     restart: unless-stopped
     depends_on:
@@ -151,6 +153,7 @@ services:
       dockerfile: docker/node-workspace.Dockerfile
       args:
         WORKSPACE: apps/frontend
+      secrets: [npmrc]
     container_name: constancia-frontend
     restart: unless-stopped
     depends_on:
@@ -217,3 +220,8 @@ networks:
   control-plane:
     driver: bridge
     internal: true
+
+secrets:
+  npmrc:
+    # GitHub Packages token for @tackgnol/*; override with NPMRC_PATH if your npmrc lives elsewhere.
+    file: ${NPMRC_PATH:-~/.npmrc}

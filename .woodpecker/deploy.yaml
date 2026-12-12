@@ -89,10 +89,11 @@ steps:
         from_secret: r2_secret_access_key
       R2_BUCKET:
         from_secret: r2_bucket
+      NPMRC_CONTENT:
+        from_secret: npmrc_content
     commands:
       - |
         set -e
-
         deployment_tag="${CI_COMMIT_SHA:-local}-${CI_PIPELINE_NUMBER:-0}"
         export BACKEND_IMAGE="constancia-backend:$deployment_tag"
         export FRONTEND_IMAGE="constancia-frontend:$deployment_tag"
@@ -111,7 +112,7 @@ steps:
         docker compose -f compose.prod.yaml config --format json | grep -q '"published": "3021"'
         echo "Config validation passed"
 
-        docker compose -f compose.prod.yaml build backend frontend bot migrate
+        docker compose -f compose.prod.yaml -f compose.build.yaml build backend frontend bot migrate
         docker image inspect "$BACKEND_IMAGE" "$FRONTEND_IMAGE" "$BOT_IMAGE" "$MIGRATE_IMAGE" > /dev/null
         echo "All images built for deployment $deployment_tag"
 
