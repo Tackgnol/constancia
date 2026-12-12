@@ -42,6 +42,7 @@ export const sendTestInstancePayloadSchema = z.object({
   title: z.string().min(1),
   description: z.string().optional(),
   imageUrl: z.string().optional(),
+  rollModifierLine: z.string().optional(),
   thresholds: z.array(testThresholdSchema).min(1),
 });
 

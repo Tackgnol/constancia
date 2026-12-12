@@ -4,7 +4,7 @@ export type JsonPrimitive = boolean | number | string | null;
 export type JsonValue = JsonPrimitive | JsonObject | JsonValue[];
 export type JsonObject = { [key: string]: JsonValue };
 
-export const PIPELINE_BLOCK_ROLES = ['test-resolver', 'insight-resolver'] as const;
+export const PIPELINE_BLOCK_ROLES = ['test-resolver', 'insight-resolver', 'roll-modifier'] as const;
 export type PipelineBlockRole = (typeof PIPELINE_BLOCK_ROLES)[number];
 
 export type PipelineBlockAvailability =
@@ -78,6 +78,8 @@ export interface PipelineBlockSpec {
     fields: readonly PipelineEditorField[];
   };
 }
+
+const GAME_SYSTEM_VALIDATED_CONFIG: JSONSchema7 = { type: 'object', additionalProperties: true };
 
 export const PIPELINE_BLOCK_SPECS = [
   {
@@ -419,8 +421,16 @@ export const PIPELINE_BLOCK_SPECS = [
     version: 1,
     label: 'Test resolver',
     availability: { kind: 'role', role: 'test-resolver' },
-    // Open on purpose: the campaign's Game System supplies and validates the real shape.
-    configSchema: { type: 'object', additionalProperties: true },
+    configSchema: GAME_SYSTEM_VALIDATED_CONFIG,
+    defaultConfig: {},
+    editor: { fields: [] },
+  },
+  {
+    blockType: 'roll-modifier',
+    version: 1,
+    label: 'Roll modifier',
+    availability: { kind: 'role', role: 'roll-modifier' },
+    configSchema: GAME_SYSTEM_VALIDATED_CONFIG,
     defaultConfig: {},
     editor: { fields: [] },
   },
@@ -429,8 +439,7 @@ export const PIPELINE_BLOCK_SPECS = [
     version: 1,
     label: 'Insight resolver',
     availability: { kind: 'role', role: 'insight-resolver' },
-    // Open on purpose: the campaign's Game System supplies and validates the real shape.
-    configSchema: { type: 'object', additionalProperties: true },
+    configSchema: GAME_SYSTEM_VALIDATED_CONFIG,
     defaultConfig: {},
     editor: { fields: [] },
   },
