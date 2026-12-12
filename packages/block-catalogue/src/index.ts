@@ -80,6 +80,8 @@ export interface PipelineBlockSpec {
   };
 }
 
+const GAME_SYSTEM_VALIDATED_CONFIG: JSONSchema7 = { type: 'object', additionalProperties: true };
+
 export const PIPELINE_BLOCK_SPECS = [
   {
     blockType: 'message-player',
@@ -420,8 +422,7 @@ export const PIPELINE_BLOCK_SPECS = [
     version: 1,
     label: 'Test resolver',
     availability: { kind: 'role', role: 'test-resolver' },
-    // Open on purpose: the campaign's Game System supplies and validates the real shape.
-    configSchema: { type: 'object', additionalProperties: true },
+    configSchema: GAME_SYSTEM_VALIDATED_CONFIG,
     defaultConfig: {},
     editor: { fields: [] },
   },
@@ -430,8 +431,7 @@ export const PIPELINE_BLOCK_SPECS = [
     version: 1,
     label: 'Roll modifier',
     availability: { kind: 'role', role: 'roll-modifier' },
-    // Open on purpose: the campaign's Game System supplies and validates the real shape.
-    configSchema: { type: 'object', additionalProperties: true },
+    configSchema: GAME_SYSTEM_VALIDATED_CONFIG,
     defaultConfig: {},
     editor: { fields: [] },
   },
@@ -440,8 +440,7 @@ export const PIPELINE_BLOCK_SPECS = [
     version: 1,
     label: 'Insight resolver',
     availability: { kind: 'role', role: 'insight-resolver' },
-    // Open on purpose: the campaign's Game System supplies and validates the real shape.
-    configSchema: { type: 'object', additionalProperties: true },
+    configSchema: GAME_SYSTEM_VALIDATED_CONFIG,
     defaultConfig: {},
     editor: { fields: [] },
   },
