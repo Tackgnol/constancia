@@ -1,4 +1,5 @@
 .five-e-variant {
+  --five-e-group: var(--surface-high);
   display: grid;
   gap: 1rem;
 }

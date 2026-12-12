@@ -65,7 +65,7 @@ export function skillCheckModifier(
 
 /** Every value the 5E sheet, resolvers and hints show; computed from the stored inputs, never stored. */
 export function deriveFiveEStats(characterData: Record<string, unknown>): FiveEDerivedStats {
-  const level = readNumber(readGroup(characterData, 'core'), 'level', 1);
+  const level = Math.min(20, Math.max(1, readNumber(readGroup(characterData, 'core'), 'level', 1)));
   const abilities = readGroup(characterData, 'abilities');
   const saves = readGroup(characterData, 'saves');
   const pb = proficiencyBonus(level);

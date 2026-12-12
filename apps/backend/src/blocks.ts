@@ -69,10 +69,21 @@ export const registeredBlockSchemas = PIPELINE_BLOCK_SPECS.map((spec) => ({
 /** Builds the runtime registry for one campaign: common blocks plus its Game System's blocks and role blocks. */
 export function buildBlockRegistry(gameSystemId: GameSystemId): BlockRegistry {
   const registry = new BlockRegistry();
+  const system = gameSystemRegistry.get(gameSystemId);
   for (const block of commonBlocks) {
+    if (block === outcomeMapBlock && system?.testOutcomeComparison) {
+      registry.register<Parameters<typeof outcomeMapBlock.execute>[0]>({
+        ...outcomeMapBlock,
+        execute: (config, ctx) =>
+          outcomeMapBlock.execute(
+            { ...config, comparison: config.comparison ?? system.testOutcomeComparison },
+            ctx,
+          ),
+      });
+      continue;
+    }
     registry.register(block as never);
   }
-  const system = gameSystemRegistry.get(gameSystemId);
   for (const block of system ? [...system.blocks, ...listRoleBlocks(system)] : []) {
     registry.register(block as never);
   }
@@ -94,14 +105,17 @@ export function findPipelineError(
   const resolverIndex = pipeline.findIndex(
     (block) => block.blockType === PIPELINE_BLOCK.TestResolver,
   );
+  const hasRollMode = pipeline.some((block) => block.blockType === PIPELINE_BLOCK.RollMode);
+  if (hasRollMode && registry.get(PIPELINE_BLOCK.RollMode)) {
+    if (eventType !== 'test') return 'Roll modes can only be used on test Events.';
+    if (resolverIndex === -1) return 'Add a test resolver after the roll mode.';
+  }
   const modifierAfterResolver = pipeline.some(
     (block, index) =>
-      block.blockType === PIPELINE_BLOCK.RollModifier &&
-      resolverIndex !== -1 &&
-      index > resolverIndex,
+      block.blockType === PIPELINE_BLOCK.RollMode && resolverIndex !== -1 && index > resolverIndex,
   );
   if (modifierAfterResolver) {
-    return 'Put the roll modifier before the test resolver so the roll can use it.';
+    return 'Put the roll mode before the test resolver so the roll can use it.';
   }
 
   try {

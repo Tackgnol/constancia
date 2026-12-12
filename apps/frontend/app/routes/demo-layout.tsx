@@ -15,7 +15,6 @@ export function loader({ request }: LoaderFunctionArgs) {
   return loadDemoWarRoomProjection(isDemo5eRequest(request));
 }
 
-const tabs = buildWarRoomModeTabs('/demo', { includePlayer: true });
 const activityTimeFormatter = new Intl.DateTimeFormat('en-GB', {
   hour: '2-digit',
   minute: '2-digit',
@@ -30,6 +29,10 @@ export default function DemoLayout() {
   const projection = useLoaderData<typeof loader>();
 
   const location = useLocation();
+  const tabs = buildWarRoomModeTabs('/demo', {
+    includePlayer: true,
+    search: location.search,
+  });
   const isPlayRoute = location.pathname === '/demo' || location.pathname === '/demo/';
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [activity, setActivity] = useState(projection.activity);

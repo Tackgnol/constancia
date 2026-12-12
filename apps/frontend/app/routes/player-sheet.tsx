@@ -22,14 +22,16 @@ import {
   type CharacterSheetPatchBody,
 } from '@/lib/character-sheet';
 import { demoPlayerSheet } from '@/lib/demo-player-data';
-import { demo5ePlayerSheet, isDemo5eRequest } from '@/lib/demo-5e-data';
+import { DEMO_5E_CAMPAIGN_ID, demo5ePlayerSheet, isDemo5eRequest } from '@/lib/demo-5e-data';
 import { postRouteAction } from '@/lib/route-action-client';
 
 export async function loader({ params, request }: LoaderFunctionArgs) {
   const campaignId = params.campaignId ?? 'demo-crimson-dynasty';
 
   if (campaignId.startsWith('demo-')) {
-    return isDemo5eRequest(request) ? demo5ePlayerSheet : demoPlayerSheet;
+    return campaignId === DEMO_5E_CAMPAIGN_ID || isDemo5eRequest(request)
+      ? demo5ePlayerSheet
+      : demoPlayerSheet;
   }
 
   try {
@@ -235,7 +237,7 @@ export default function PlayerSheetRoute() {
 
         <div className="player-journal-nav">
           {isDemo ? (
-            <Link className="ghost-action ghost-action-inline" to="/demo">
+            <Link className="ghost-action ghost-action-inline" to={`/demo${location.search}`}>
               Return to war room
             </Link>
           ) : null}

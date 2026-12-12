@@ -70,8 +70,8 @@ describe('per-campaign block registry', () => {
     ).toMatch(/Invalid config/);
   });
 
-  it('requires every roll-modifier before test-resolver and hides it from VTM', () => {
-    const modifier = { blockType: 'roll-modifier', config: { mode: 'advantage' } };
+  it('requires every roll-mode before test-resolver and hides it from VTM', () => {
+    const modifier = { blockType: 'roll-mode', config: { mode: 'advantage' } };
     const resolver = { blockType: 'test-resolver', config: { mode: 'check', ability: 'dex' } };
     const ordering = /before the test resolver/;
 
@@ -80,7 +80,15 @@ describe('per-campaign block registry', () => {
     expect(findPipelineError('5e-srd', [resolver, modifier], 'test')).toMatch(ordering);
     expect(findPipelineError('5e-srd', [modifier, resolver, modifier], 'test')).toMatch(ordering);
     expect(findPipelineError('vtm-v5', [modifier], 'narration')).toBe(
-      'This Game System does not support "roll-modifier".',
+      'This Game System does not support "roll-mode".',
     );
+  });
+
+  it('rejects roll modes outside Tests and without a following resolver', () => {
+    const modifier = { blockType: 'roll-mode', config: { mode: 'advantage' } };
+    for (const type of ['insight', 'narration', 'message']) {
+      expect(findPipelineError('5e-srd', [modifier], type)).toMatch(/only.*test Events/);
+    }
+    expect(findPipelineError('5e-srd', [modifier], 'test')).toMatch(/Add a test resolver/);
   });
 });

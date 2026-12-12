@@ -67,12 +67,12 @@ describe('5E test-resolver', () => {
     rollDiceMock.mockResolvedValue([12, 7]);
     const advantage = await fiveETestResolverBlock.execute(
       { mode: 'check', ability: 'wis', skill: 'perception' },
-      ctx({ rollModifiers: { mode: RollMode.Advantage } }),
+      ctx({ rollMode: RollMode.Advantage }),
     );
     rollDiceMock.mockResolvedValue([12, 7]);
     const disadvantage = await fiveETestResolverBlock.execute(
       { mode: 'check', ability: 'wis', skill: 'perception' },
-      ctx({ rollModifiers: { mode: RollMode.Disadvantage } }),
+      ctx({ rollMode: RollMode.Disadvantage }),
     );
 
     expect(rollDiceMock).toHaveBeenCalledWith(2, 20);
@@ -95,7 +95,7 @@ describe('5E insight-resolver', () => {
 
     const result = await fiveEInsightResolverBlock.execute(
       { ability: 'wis', skill: 'perception' },
-      ctx({ rollModifiers: { mode: RollMode.Advantage } }),
+      ctx({ rollMode: RollMode.Advantage }),
     );
     expect(result.playerScore).toBe(15);
   });

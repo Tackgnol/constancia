@@ -44,7 +44,7 @@ export const sendTestInstancePayloadSchema = z.object({
   description: z.string().optional(),
   imageUrl: z.string().optional(),
   /** The one test detail the card shows, e.g. "🎲 Roll with advantage". */
-  rollModifierLine: z.string().optional(),
+  rollModeLine: z.string().optional(),
   thresholds: z.array(testThresholdSchema).min(1),
 });
 
@@ -82,15 +82,14 @@ export function resolveMessageRecipients(
   return userIds.length > 0 ? { target: 'group', userIds } : null;
 }
 
-/** How a roll-modifier block changes the next roll; only Game Systems with a roll-modifier use it. */
+/** How a roll-mode block changes the next roll; only Game Systems with a roll-mode use it. */
 export enum RollMode {
   Advantage = 'advantage',
   Disadvantage = 'disadvantage',
 }
 
-/** What earlier roll-modifier blocks hand to the test-resolver through the pipeline context. */
-export interface RollModifiers {
-  mode?: RollMode;
+export function isRollMode(value: unknown): value is RollMode {
+  return Object.values(RollMode).some((mode) => mode === value);
 }
 
 export interface BlockContext {
@@ -99,12 +98,12 @@ export interface BlockContext {
   playerId: string;
   playerScore?: number;
   characterData: Record<string, unknown>;
-  rollModifiers?: RollModifiers;
+  rollMode?: RollMode;
 }
 
 /** Context a block hands to the blocks after it; the runner merges it before the next block runs. */
 export interface BlockContextPatch {
-  rollModifiers?: RollModifiers;
+  rollMode?: RollMode;
 }
 
 export interface BlockDefinition<TConfig = unknown> {

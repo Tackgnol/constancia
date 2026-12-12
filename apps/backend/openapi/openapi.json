@@ -4066,7 +4066,7 @@
                                         "comparison": {
                                           "type": "string",
                                           "enum": ["gt", "gte"],
-                                          "description": "How the score is compared with each threshold; missing means gt."
+                                          "description": "How the score is compared with each threshold; missing uses the Game System default, or gt."
                                         }
                                       },
                                       "required": ["outcomes"]
@@ -4120,7 +4120,7 @@
                                   "properties": {
                                     "blockType": {
                                       "type": "string",
-                                      "enum": ["roll-modifier"]
+                                      "enum": ["roll-mode"]
                                     },
                                     "config": {
                                       "type": "object",
@@ -4432,7 +4432,7 @@
                                 "comparison": {
                                   "type": "string",
                                   "enum": ["gt", "gte"],
-                                  "description": "How the score is compared with each threshold; missing means gt."
+                                  "description": "How the score is compared with each threshold; missing uses the Game System default, or gt."
                                 }
                               },
                               "required": ["outcomes"]
@@ -4486,7 +4486,7 @@
                           "properties": {
                             "blockType": {
                               "type": "string",
-                              "enum": ["roll-modifier"]
+                              "enum": ["roll-mode"]
                             },
                             "config": {
                               "type": "object",
@@ -4806,7 +4806,7 @@
                                       "comparison": {
                                         "type": "string",
                                         "enum": ["gt", "gte"],
-                                        "description": "How the score is compared with each threshold; missing means gt."
+                                        "description": "How the score is compared with each threshold; missing uses the Game System default, or gt."
                                       }
                                     },
                                     "required": ["outcomes"]
@@ -4860,7 +4860,7 @@
                                 "properties": {
                                   "blockType": {
                                     "type": "string",
-                                    "enum": ["roll-modifier"]
+                                    "enum": ["roll-mode"]
                                   },
                                   "config": {
                                     "type": "object",
@@ -5208,7 +5208,7 @@
                                       "comparison": {
                                         "type": "string",
                                         "enum": ["gt", "gte"],
-                                        "description": "How the score is compared with each threshold; missing means gt."
+                                        "description": "How the score is compared with each threshold; missing uses the Game System default, or gt."
                                       }
                                     },
                                     "required": ["outcomes"]
@@ -5262,7 +5262,7 @@
                                 "properties": {
                                   "blockType": {
                                     "type": "string",
-                                    "enum": ["roll-modifier"]
+                                    "enum": ["roll-mode"]
                                   },
                                   "config": {
                                     "type": "object",
@@ -5577,7 +5577,7 @@
                                 "comparison": {
                                   "type": "string",
                                   "enum": ["gt", "gte"],
-                                  "description": "How the score is compared with each threshold; missing means gt."
+                                  "description": "How the score is compared with each threshold; missing uses the Game System default, or gt."
                                 }
                               },
                               "required": ["outcomes"]
@@ -5631,7 +5631,7 @@
                           "properties": {
                             "blockType": {
                               "type": "string",
-                              "enum": ["roll-modifier"]
+                              "enum": ["roll-mode"]
                             },
                             "config": {
                               "type": "object",
@@ -5958,7 +5958,7 @@
                                       "comparison": {
                                         "type": "string",
                                         "enum": ["gt", "gte"],
-                                        "description": "How the score is compared with each threshold; missing means gt."
+                                        "description": "How the score is compared with each threshold; missing uses the Game System default, or gt."
                                       }
                                     },
                                     "required": ["outcomes"]
@@ -6012,7 +6012,7 @@
                                 "properties": {
                                   "blockType": {
                                     "type": "string",
-                                    "enum": ["roll-modifier"]
+                                    "enum": ["roll-mode"]
                                   },
                                   "config": {
                                     "type": "object",
@@ -12347,7 +12347,7 @@
                                         "comparison": {
                                           "type": "string",
                                           "enum": ["gt", "gte"],
-                                          "description": "How the score is compared with each threshold; missing means gt."
+                                          "description": "How the score is compared with each threshold; missing uses the Game System default, or gt."
                                         }
                                       },
                                       "required": ["outcomes"]
@@ -12401,7 +12401,7 @@
                                   "properties": {
                                     "blockType": {
                                       "type": "string",
-                                      "enum": ["roll-modifier"]
+                                      "enum": ["roll-mode"]
                                     },
                                     "config": {
                                       "type": "object",

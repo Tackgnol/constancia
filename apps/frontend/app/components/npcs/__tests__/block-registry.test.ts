@@ -9,6 +9,18 @@ const block = (blockType: string, value: string) => ({
 });
 
 describe('NPC headline system blocks', () => {
+  it('omits empty headline values while preserving zero-valued ones', () => {
+    expect(
+      formatHeadlineSummary(
+        { systemBlocks: [block('clan', 'Ventrue'), block('title', '  ')] },
+        'vtm-v5',
+      ),
+    ).toBe('clan: Ventrue');
+    expect(formatHeadlineSummary({ systemBlocks: [block('clan', '')] }, 'vtm-v5')).toBeNull();
+    expect(formatHeadlineSummary({ systemBlocks: [block('title', '0')] }, 'vtm-v5')).toBe(
+      'title: 0',
+    );
+  });
   it('orders headline blocks as the Game System declares them and skips detail blocks', () => {
     const npc = {
       systemBlocks: [block('demeanor', 'Calm'), block('title', 'Prince'), block('clan', 'Ventrue')],

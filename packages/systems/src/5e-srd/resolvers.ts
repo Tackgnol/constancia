@@ -7,7 +7,7 @@ import {
 import { rollDice } from '../dice.js';
 import { FIVE_E_ABILITIES, FIVE_E_SKILLS, type FiveEAbility, type FiveESkill } from './data.js';
 import { deriveFiveEStats, readProficiencyTier } from './derived.js';
-import { RollMode } from '@constancia/contracts';
+import { RollMode, isRollMode } from '@constancia/contracts';
 
 export interface FiveETestConfig {
   mode: 'check' | 'save';
@@ -155,7 +155,7 @@ export const fiveETestResolverBlock: BlockDefinition<FiveETestConfig> = {
   label: requirePipelineBlockSpec(PIPELINE_BLOCK.TestResolver).label,
   configSchema: fiveETestResolverSpec.configSchema,
   execute: async (config: FiveETestConfig, ctx: BlockContext) => {
-    const mode = ctx.rollModifiers?.mode;
+    const mode = ctx.rollMode;
     const dice = await rollDice(mode ? 2 : 1, 20);
     const kept = mode ? KEPT_DIE[mode](dice) : (dice[0] ?? 0);
     const parts = modifierParts(config, ctx.characterData);
@@ -192,11 +192,11 @@ export const fiveEInsightResolverBlock: BlockDefinition<FiveEInsightConfig> = {
   },
 };
 
-export interface FiveERollModifierConfig {
+export interface FiveERollModeConfig {
   mode: RollMode;
 }
 
-export const fiveERollModifierSpec: RoleBlockImplementationSpec = {
+export const fiveERollModeSpec: RoleBlockImplementationSpec = {
   configSchema: {
     type: 'object',
     additionalProperties: false,
@@ -220,22 +220,18 @@ export const fiveERollModifierSpec: RoleBlockImplementationSpec = {
   },
 };
 
-export const fiveERollModifierBlock: BlockDefinition<FiveERollModifierConfig> = {
-  type: PIPELINE_BLOCK.RollModifier,
-  label: requirePipelineBlockSpec(PIPELINE_BLOCK.RollModifier).label,
-  configSchema: fiveERollModifierSpec.configSchema,
-  execute: async (config: FiveERollModifierConfig) => ({
+export const fiveERollModeBlock: BlockDefinition<FiveERollModeConfig> = {
+  type: PIPELINE_BLOCK.RollMode,
+  label: requirePipelineBlockSpec(PIPELINE_BLOCK.RollMode).label,
+  configSchema: fiveERollModeSpec.configSchema,
+  execute: async (config: FiveERollModeConfig) => ({
     output: config,
-    contextPatch: { rollModifiers: { mode: config.mode } },
+    contextPatch: { rollMode: config.mode },
   }),
 };
 
-export function fiveERollModifierCardLine(config: Record<string, unknown>): string | null {
+export function fiveERollModeCardLine(config: Record<string, unknown>): string | null {
   return isRollMode(config.mode) ? `🎲 Roll with ${config.mode}` : null;
-}
-
-function isRollMode(value: unknown): value is RollMode {
-  return Object.values(RollMode).some((mode) => mode === value);
 }
 
 function isAbility(value: unknown): value is FiveEAbility {

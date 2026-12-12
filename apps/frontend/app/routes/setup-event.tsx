@@ -285,7 +285,7 @@ export default function SetupEventRoute() {
     try {
       setEventError(null);
       eventMethods.clearErrors('root');
-      const normalizedValues = normalizeEventFormValues(values);
+      const normalizedValues = normalizeEventFormValues(values, gameSystemId);
 
       if (!isDemoCampaign) {
         const response = await postRouteAction(location.pathname, {

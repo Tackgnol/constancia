@@ -43,7 +43,9 @@ export const outcomeMapBlock: BlockDefinition<OutcomeMapConfig> = {
         ? ctx.playerId
         : undefined;
     // A missing comparison means Above: Events saved before the option existed compared that way.
-    const reaches = reachesThreshold[config.comparison ?? OutcomeComparison.Above];
+    const reaches =
+      reachesThreshold[config.comparison ?? OutcomeComparison.Above] ??
+      reachesThreshold[OutcomeComparison.Above];
     const matched = config.outcomes
       .filter((outcome) => reaches(score, outcome.threshold))
       .sort((left, right) => right.threshold - left.threshold);

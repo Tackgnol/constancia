@@ -13,4 +13,4 @@ Test and insight resolution use role-named pipeline blocks (`test-resolver`, `in
 - A system that doesn't implement a role hides the event types that need it, and firing such an Event fails as unsupported.
 - Blocks that only one system has and that fill no role keep a `<systemId>-` prefix.
 - At a Test submission, `test-resolver` runs only when the player asks the backend to roll for them. A typed final result bypasses it and becomes `playerScore` directly.
-- Advantage-style effects are a further role, `roll-modifier`. It passes data to `test-resolver` through a typed context patch on `BlockContext` (`rollModifiers`), so it must come before the resolver in the pipeline.
+- Advantage-style effects are a further role, `roll-mode`. It passes data to `test-resolver` through a typed context patch on `BlockContext` (`rollMode`), so it must come before the resolver in the pipeline.

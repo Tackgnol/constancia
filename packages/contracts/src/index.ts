@@ -17,7 +17,6 @@ export type {
 export type {
   BlockContext,
   BlockContextPatch,
-  RollModifiers,
   BlockDefinition,
   BlockEffect,
   BlockResult,
@@ -33,6 +32,7 @@ export type {
 
 export {
   RollMode,
+  isRollMode,
   blockMessageSchema,
   sendMessagesPayloadSchema,
   testThresholdSchema,

@@ -7,7 +7,6 @@ import {
   type FieldErrors,
   type UseFormRegister,
 } from 'react-hook-form';
-import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -23,21 +22,12 @@ import {
   gameSystemRegistry,
   getPrimaryArchetypeChoice,
 } from '@constancia/systems';
-
-const GAME_NAME_MAX = 80;
-const LONGFORM_MAX = 4000;
-
-const sheetFormSchema = z.object({
-  gameName: z.string().trim().max(GAME_NAME_MAX, 'Keep the in-game name concise.'),
-  backstory: z
-    .string()
-    .trim()
-    .max(LONGFORM_MAX, `Keep the backstory under ${LONGFORM_MAX} characters.`),
-  notes: z.string().trim().max(LONGFORM_MAX, `Keep the notes under ${LONGFORM_MAX} characters.`),
-  stats: z.record(z.string(), z.union([z.number(), z.string(), z.boolean()])),
-});
-
-type CharacterSheetFormValues = z.infer<typeof sheetFormSchema>;
+import {
+  GAME_NAME_MAX,
+  LONGFORM_MAX,
+  createSheetFormSchema,
+  type CharacterSheetFormValues,
+} from './character-sheet-form.schemas';
 
 function buildDefaultValues(sheet: CharacterSheetData): CharacterSheetFormValues {
   return {
@@ -206,7 +196,7 @@ export function CharacterSheetForm({
     setValue,
     formState: { errors, isDirty, isSubmitting, submitCount },
   } = useForm<CharacterSheetFormValues>({
-    resolver: zodResolver(sheetFormSchema),
+    resolver: zodResolver(createSheetFormSchema(sheet.system.statSchema)),
     defaultValues: buildDefaultValues(sheet),
     values: buildDefaultValues(sheet),
   });
@@ -225,6 +215,13 @@ export function CharacterSheetForm({
       : group.fields;
     return fields.length > 0 ? [{ group, fields }] : [];
   });
+
+  const sheetStatErrors = sheet.system.statSchema.groups.flatMap((group) =>
+    group.fields.flatMap((field) => {
+      const message = errors.stats?.[field.key]?.message;
+      return message ? [String(message)] : [];
+    }),
+  );
 
   const hasValidationErrors = submitCount > 0 && Object.keys(errors).some((key) => key !== 'root');
 
@@ -322,12 +319,22 @@ export function CharacterSheetForm({
           </div>
 
           {SheetRenderer ? (
-            <SheetRenderer
-              stats={watchedStats as Record<string, StatValue>}
-              onChange={(key, value) =>
-                setValue(`stats.${key}`, value, { shouldDirty: true, shouldValidate: true })
-              }
-            />
+            <>
+              <SheetRenderer
+                disabled={!sheet.access.canEdit || isSubmitting}
+                stats={watchedStats as Record<string, StatValue>}
+                onChange={(key, value) =>
+                  setValue(`stats.${key}`, value, { shouldDirty: true, shouldValidate: true })
+                }
+              />
+              {sheetStatErrors.length > 0 ? (
+                <ul className="form-error" role="alert">
+                  {sheetStatErrors.map((message) => (
+                    <li key={message}>{message}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </>
           ) : sheet.system.statSchema.groups.length === 0 ? (
             <div className="sheet-empty">
               This system does not have a structured sheet configured yet. You can still maintain
@@ -378,22 +385,6 @@ export function CharacterSheetForm({
                           <Controller
                             control={control}
                             name={`stats.${field.key}` as const}
-                            rules={{
-                              min:
-                                typeof field.min === 'number'
-                                  ? {
-                                      value: field.min,
-                                      message: `${field.label} cannot go below ${field.min}.`,
-                                    }
-                                  : undefined,
-                              max:
-                                typeof field.max === 'number'
-                                  ? {
-                                      value: field.max,
-                                      message: `${field.label} cannot go above ${field.max}.`,
-                                    }
-                                  : undefined,
-                            }}
                             render={({ field: rhf }) => (
                               <StatRow
                                 error={errorMessage}
@@ -425,7 +416,7 @@ export function CharacterSheetForm({
                 ? 'All changes saved'
                 : 'No unsaved changes'}
           </span>
-          <Button type="submit" disabled={isSubmitting || !isDirty}>
+          <Button type="submit" disabled={!sheet.access.canEdit || isSubmitting || !isDirty}>
             {isSubmitting
               ? 'Saving Sheet…'
               : audience === 'player'

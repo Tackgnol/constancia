@@ -17,7 +17,7 @@ export const PIPELINE_BLOCK = {
   AddQuest: 'add-quest',
   TestResolver: 'test-resolver',
   InsightResolver: 'insight-resolver',
-  RollModifier: 'roll-modifier',
+  RollMode: 'roll-mode',
 } as const;
 
 /** How outcome-map compares the score with each outcome's threshold. */
@@ -43,7 +43,7 @@ export function isGateOperator(value: unknown): value is GateOperator {
 export const PIPELINE_BLOCK_ROLES = [
   PIPELINE_BLOCK.TestResolver,
   PIPELINE_BLOCK.InsightResolver,
-  PIPELINE_BLOCK.RollModifier,
+  PIPELINE_BLOCK.RollMode,
 ] as const;
 export type PipelineBlockRole = (typeof PIPELINE_BLOCK_ROLES)[number];
 
@@ -403,7 +403,8 @@ export const PIPELINE_BLOCK_SPECS = [
         comparison: {
           type: 'string',
           enum: Object.values(OutcomeComparison),
-          description: 'How the score is compared with each threshold; missing means gt.',
+          description:
+            'How the score is compared with each threshold; missing uses the Game System default, or gt.',
         },
       },
       required: ['outcomes'],
@@ -466,10 +467,10 @@ export const PIPELINE_BLOCK_SPECS = [
     editor: { fields: [] },
   },
   {
-    blockType: PIPELINE_BLOCK.RollModifier,
+    blockType: PIPELINE_BLOCK.RollMode,
     version: 1,
-    label: 'Roll modifier',
-    availability: { kind: 'role', role: 'roll-modifier' },
+    label: 'Roll mode',
+    availability: { kind: 'role', role: 'roll-mode' },
     // Open on purpose: the campaign's Game System supplies and validates the real shape.
     configSchema: { type: 'object', additionalProperties: true },
     defaultConfig: {},
