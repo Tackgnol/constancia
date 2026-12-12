@@ -105,19 +105,17 @@ export function findPipelineError(
   const resolverIndex = pipeline.findIndex(
     (block) => block.blockType === PIPELINE_BLOCK.TestResolver,
   );
-  const hasModifier = pipeline.some((block) => block.blockType === PIPELINE_BLOCK.RollModifier);
-  if (hasModifier && registry.get(PIPELINE_BLOCK.RollModifier)) {
-    if (eventType !== 'test') return 'Roll modifiers can only be used on test Events.';
-    if (resolverIndex === -1) return 'Add a test resolver after the roll modifier.';
+  const hasRollMode = pipeline.some((block) => block.blockType === PIPELINE_BLOCK.RollMode);
+  if (hasRollMode && registry.get(PIPELINE_BLOCK.RollMode)) {
+    if (eventType !== 'test') return 'Roll modes can only be used on test Events.';
+    if (resolverIndex === -1) return 'Add a test resolver after the roll mode.';
   }
   const modifierAfterResolver = pipeline.some(
     (block, index) =>
-      block.blockType === PIPELINE_BLOCK.RollModifier &&
-      resolverIndex !== -1 &&
-      index > resolverIndex,
+      block.blockType === PIPELINE_BLOCK.RollMode && resolverIndex !== -1 && index > resolverIndex,
   );
   if (modifierAfterResolver) {
-    return 'Put the roll modifier before the test resolver so the roll can use it.';
+    return 'Put the roll mode before the test resolver so the roll can use it.';
   }
 
   try {

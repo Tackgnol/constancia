@@ -147,7 +147,7 @@ export const demo5eContext: WarRoomContext = {
       status: 'ready',
       shortCircuit: true,
       pipeline: [
-        { blockType: PIPELINE_BLOCK.RollModifier, config: { mode: RollMode.Advantage } },
+        { blockType: PIPELINE_BLOCK.RollMode, config: { mode: RollMode.Advantage } },
         {
           blockType: PIPELINE_BLOCK.TestResolver,
           config: { mode: 'check', ability: 'dex', skill: 'stealth' },

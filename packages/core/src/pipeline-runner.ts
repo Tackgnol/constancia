@@ -138,10 +138,10 @@ export class PipelineRunner {
       if (result.playerScore !== undefined) {
         ctx = { ...ctx, playerScore: result.playerScore };
       }
-      if (result.contextPatch?.rollModifiers) {
+      if (result.contextPatch?.rollMode) {
         ctx = {
           ...ctx,
-          rollModifiers: { ...ctx.rollModifiers, ...result.contextPatch.rollModifiers },
+          rollMode: result.contextPatch.rollMode,
         };
       }
 

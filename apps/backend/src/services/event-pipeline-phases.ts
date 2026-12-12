@@ -5,7 +5,7 @@ import { PIPELINE_BLOCK } from '@constancia/block-catalogue';
  * The stages an Event pipeline runs in:
  * - `event-wide`: campaign-wide journal and quest effects, once when the Event fires.
  * - `insight-outcome`: private outcome blocks, once per character; no public card or roll blocks.
- * - `test-roll`: the roll-modifier and test-resolver, only for Roll for me.
+ * - `test-roll`: the roll-mode and test-resolver, only for Roll for me.
  * - `test-outcome`: what a Test submission runs with the player's score; the roll blocks, the
  *   test-card blocks (shown when the Test fires) and the event-wide blocks are left out.
  */
@@ -15,10 +15,7 @@ const EVENT_WIDE_BLOCKS = new Set<string>([
   PIPELINE_BLOCK.AddJournalEntry,
   PIPELINE_BLOCK.AddQuest,
 ]);
-const TEST_ROLL_BLOCKS = new Set<string>([
-  PIPELINE_BLOCK.RollModifier,
-  PIPELINE_BLOCK.TestResolver,
-]);
+const TEST_ROLL_BLOCKS = new Set<string>([PIPELINE_BLOCK.RollMode, PIPELINE_BLOCK.TestResolver]);
 const TEST_CARD_BLOCKS = new Set<string>([
   PIPELINE_BLOCK.MessageChannel,
   PIPELINE_BLOCK.DisplayImage,

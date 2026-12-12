@@ -383,12 +383,12 @@ describe('5E Event Setup defaults', () => {
     expect(skill && isEditorFieldVisible(skill, { mode: 'save' })).toBe(false);
   });
 
-  it('inserts roll modifiers before the test resolver and other blocks last', () => {
+  it('inserts roll modes before the test resolver and other blocks last', () => {
     const pipeline = [{ blockType: 'test-resolver' }, { blockType: 'outcome-map' }];
 
-    expect(getPipelineInsertIndex(pipeline, 'roll-modifier')).toBe(0);
+    expect(getPipelineInsertIndex(pipeline, 'roll-mode')).toBe(0);
     expect(getPipelineInsertIndex(pipeline, 'message-player')).toBe(2);
-    expect(getPipelineInsertIndex([{ blockType: 'outcome-map' }], 'roll-modifier')).toBe(1);
+    expect(getPipelineInsertIndex([{ blockType: 'outcome-map' }], 'roll-mode')).toBe(1);
   });
 
   it('summarizes Test resolver config from the Game System editor fields', () => {

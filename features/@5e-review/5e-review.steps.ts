@@ -111,9 +111,9 @@ Then('the Event saves without a hidden skill selection', function () {
   expect(this.pipeline[0].config).toEqual({ mode: 'save', ability: 'dex' });
 });
 
-Given('a 5E Insight Event with an advantage roll modifier', function () {
+Given('a 5E Insight Event with an advantage roll mode', function () {
   this.pipeline = [
-    { blockType: 'roll-modifier', config: { mode: 'advantage' } },
+    { blockType: 'roll-mode', config: { mode: 'advantage' } },
     { blockType: 'insight-resolver', config: { ability: 'wis' } },
   ];
 });
@@ -123,7 +123,7 @@ When('the game master saves the Event', function () {
 });
 
 Then('Setup rejects the modifier with an explanation', function () {
-  expect(this.error).toBe('Roll modifiers can only be used on test Events.');
+  expect(this.error).toBe('Roll modes can only be used on test Events.');
 });
 
 Given('a 5E Insight Event with two characters and a public message block', function () {

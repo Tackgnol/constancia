@@ -111,7 +111,7 @@ const pipelineBlockConfigSchemas = {
   [PIPELINE_BLOCK.RetrieveData]: retrieveDataConfigSchema,
   [PIPELINE_BLOCK.TestResolver]: roleBlockConfigSchema,
   [PIPELINE_BLOCK.InsightResolver]: roleBlockConfigSchema,
-  [PIPELINE_BLOCK.RollModifier]: roleBlockConfigSchema,
+  [PIPELINE_BLOCK.RollMode]: roleBlockConfigSchema,
 } as const satisfies Record<PipelineBlockType, z.ZodType>;
 
 // ── Block types ───────────────────────────────────────────────────────────────
@@ -190,7 +190,7 @@ const DEFAULT_PIPELINE_BLOCKS_BY_EVENT_TYPE: Record<EventType, readonly BlockTyp
 
 const SUGGESTED_BLOCK_TYPES_BY_EVENT_TYPE: Record<EventType, readonly BlockType[]> = {
   test: [
-    PIPELINE_BLOCK.RollModifier,
+    PIPELINE_BLOCK.RollMode,
     PIPELINE_BLOCK.TestResolver,
     PIPELINE_BLOCK.OutcomeMap,
     PIPELINE_BLOCK.ConditionalGate,
@@ -231,7 +231,7 @@ const SUGGESTED_BLOCK_TYPES_BY_EVENT_TYPE: Record<EventType, readonly BlockType[
   ],
 };
 
-/** Where a newly added block goes: roll modifiers before the first test resolver, everything else last. */
+/** Where a newly added block goes: roll modes before the first test resolver, everything else last. */
 export function getPipelineInsertIndex(
   pipeline: readonly { blockType: string }[],
   blockType: BlockType,
@@ -239,7 +239,7 @@ export function getPipelineInsertIndex(
   const resolverIndex = pipeline.findIndex(
     (block) => block.blockType === PIPELINE_BLOCK.TestResolver,
   );
-  return blockType === PIPELINE_BLOCK.RollModifier && resolverIndex !== -1
+  return blockType === PIPELINE_BLOCK.RollMode && resolverIndex !== -1
     ? resolverIndex
     : pipeline.length;
 }

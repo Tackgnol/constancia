@@ -114,15 +114,12 @@ export function buildTestInstancePayload(
   if (thresholds.length === 0) {
     return null;
   }
-  const rollModifier = event.pipeline.find(
-    (block) => block.blockType === PIPELINE_BLOCK.RollModifier,
-  );
-  const cardLine = gameSystemRegistry.get(event.gameSystemId)?.roleBlocks[
-    PIPELINE_BLOCK.RollModifier
-  ]?.cardLine;
-  const rollModifierLine =
-    rollModifier && cardLine && isRecord(rollModifier.config)
-      ? (cardLine(rollModifier.config) ?? undefined)
+  const rollModeBlock = event.pipeline.find((block) => block.blockType === PIPELINE_BLOCK.RollMode);
+  const cardLine = gameSystemRegistry.get(event.gameSystemId)?.roleBlocks[PIPELINE_BLOCK.RollMode]
+    ?.cardLine;
+  const rollModeLine =
+    rollModeBlock && cardLine && isRecord(rollModeBlock.config)
+      ? (cardLine(rollModeBlock.config) ?? undefined)
       : undefined;
 
   return {
@@ -134,7 +131,7 @@ export function buildTestInstancePayload(
     title: event.name,
     description: extractDescription(event.pipeline),
     imageUrl: extractImageUrl(event.pipeline),
-    ...(rollModifierLine ? { rollModifierLine } : {}),
+    ...(rollModeLine ? { rollModeLine } : {}),
     thresholds,
   };
 }

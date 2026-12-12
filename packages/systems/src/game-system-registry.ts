@@ -23,9 +23,9 @@ import {
   fiveEInsightResolverBlock,
   fiveEInsightResolverSpec,
   fiveEModifierHint,
-  fiveERollModifierBlock,
-  fiveERollModifierCardLine,
-  fiveERollModifierSpec,
+  fiveERollModeBlock,
+  fiveERollModeCardLine,
+  fiveERollModeSpec,
   fiveETestResolverBlock,
   fiveETestResolverSpec,
 } from './5e-srd/resolvers.js';
@@ -210,10 +210,10 @@ export const fiveESrdGameSystem: GameSystemAdapter = {
       spec: fiveEInsightResolverSpec,
       block: fiveEInsightResolverBlock,
     },
-    [PIPELINE_BLOCK.RollModifier]: {
-      spec: fiveERollModifierSpec,
-      block: fiveERollModifierBlock,
-      cardLine: fiveERollModifierCardLine,
+    [PIPELINE_BLOCK.RollMode]: {
+      spec: fiveERollModeSpec,
+      block: fiveERollModeBlock,
+      cardLine: fiveERollModeCardLine,
     },
   },
   testOutcomeComparison: OutcomeComparison.AtLeast,

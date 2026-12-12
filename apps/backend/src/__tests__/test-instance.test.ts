@@ -85,9 +85,9 @@ describe('test-instance helpers', () => {
     ).toEqual([{ blockType: 'outcome-map', config: { outcomes: [] } }]);
   });
 
-  it('puts the roll-modifier line on the card and keeps the block out of manual resolution', () => {
+  it('puts the roll-mode line on the card and keeps the block out of manual resolution', () => {
     const pipeline = [
-      { blockType: 'roll-modifier', config: { mode: 'advantage' } },
+      { blockType: 'roll-mode', config: { mode: 'advantage' } },
       { blockType: 'test-resolver', config: { mode: 'check', ability: 'dex' } },
       { blockType: 'outcome-map', config: { outcomes: [{ threshold: 15, text: 'You slip by.' }] } },
     ];
@@ -103,7 +103,7 @@ describe('test-instance helpers', () => {
       'instance-2',
     );
 
-    expect(payload?.rollModifierLine).toBe('🎲 Roll with advantage');
+    expect(payload?.rollModeLine).toBe('🎲 Roll with advantage');
     expect(selectPipelinePhase(pipeline, 'test-outcome').map((block) => block.blockType)).toEqual([
       'outcome-map',
     ]);

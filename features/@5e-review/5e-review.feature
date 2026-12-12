@@ -18,8 +18,8 @@ Feature: Consistent 5E preparation and play
     When the game master changes it to a saving throw and submits it
     Then the Event saves without a hidden skill selection
 
-  Scenario: Roll modifiers cannot be saved on an Insight Event
-    Given a 5E Insight Event with an advantage roll modifier
+  Scenario: Roll modes cannot be saved on an Insight Event
+    Given a 5E Insight Event with an advantage roll mode
     When the game master saves the Event
     Then Setup rejects the modifier with an explanation
 

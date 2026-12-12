@@ -4120,7 +4120,7 @@
                                   "properties": {
                                     "blockType": {
                                       "type": "string",
-                                      "enum": ["roll-modifier"]
+                                      "enum": ["roll-mode"]
                                     },
                                     "config": {
                                       "type": "object",
@@ -4486,7 +4486,7 @@
                           "properties": {
                             "blockType": {
                               "type": "string",
-                              "enum": ["roll-modifier"]
+                              "enum": ["roll-mode"]
                             },
                             "config": {
                               "type": "object",
@@ -4860,7 +4860,7 @@
                                 "properties": {
                                   "blockType": {
                                     "type": "string",
-                                    "enum": ["roll-modifier"]
+                                    "enum": ["roll-mode"]
                                   },
                                   "config": {
                                     "type": "object",
@@ -5262,7 +5262,7 @@
                                 "properties": {
                                   "blockType": {
                                     "type": "string",
-                                    "enum": ["roll-modifier"]
+                                    "enum": ["roll-mode"]
                                   },
                                   "config": {
                                     "type": "object",
@@ -5631,7 +5631,7 @@
                           "properties": {
                             "blockType": {
                               "type": "string",
-                              "enum": ["roll-modifier"]
+                              "enum": ["roll-mode"]
                             },
                             "config": {
                               "type": "object",
@@ -6012,7 +6012,7 @@
                                 "properties": {
                                   "blockType": {
                                     "type": "string",
-                                    "enum": ["roll-modifier"]
+                                    "enum": ["roll-mode"]
                                   },
                                   "config": {
                                     "type": "object",
@@ -12401,7 +12401,7 @@
                                   "properties": {
                                     "blockType": {
                                       "type": "string",
-                                      "enum": ["roll-modifier"]
+                                      "enum": ["roll-mode"]
                                     },
                                     "config": {
                                       "type": "object",

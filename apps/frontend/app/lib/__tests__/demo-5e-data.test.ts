@@ -21,12 +21,12 @@ describe('5E demo campaign', () => {
     }
   });
 
-  it('uses check, save, insight and roll-modifier blocks', () => {
+  it('uses check, save, insight and roll-mode blocks', () => {
     const blockTypes = demo5eContext.events.flatMap((event) =>
       event.pipeline.map((block) => block.blockType),
     );
     expect(blockTypes).toEqual(
-      expect.arrayContaining(['roll-modifier', 'test-resolver', 'insight-resolver']),
+      expect.arrayContaining(['roll-mode', 'test-resolver', 'insight-resolver']),
     );
   });
 

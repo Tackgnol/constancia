@@ -289,14 +289,14 @@ describe('PipelineRunner', () => {
 
   it('merges a context patch before the next block runs', async () => {
     const registry = new BlockRegistry();
-    const seen: BlockContext['rollModifiers'][] = [];
+    const seen: BlockContext['rollMode'][] = [];
     registry.register({
       type: 'advantage',
       label: 'Advantage',
       configSchema: { type: 'object' },
       execute: async () => ({
         output: null,
-        contextPatch: { rollModifiers: { mode: RollMode.Advantage } },
+        contextPatch: { rollMode: RollMode.Advantage },
       }),
     });
     registry.register({
@@ -304,7 +304,7 @@ describe('PipelineRunner', () => {
       label: 'Read',
       configSchema: { type: 'object' },
       execute: async (_config: unknown, ctx: BlockContext) => {
-        seen.push(ctx.rollModifiers);
+        seen.push(ctx.rollMode);
         return { output: null };
       },
     });
@@ -318,6 +318,6 @@ describe('PipelineRunner', () => {
       createContext(),
     );
 
-    expect(seen).toEqual([undefined, { mode: 'advantage' }]);
+    expect(seen).toEqual([undefined, 'advantage']);
   });
 });
